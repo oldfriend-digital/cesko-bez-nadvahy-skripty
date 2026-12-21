@@ -420,7 +420,8 @@ for (const el of document.body.querySelectorAll('*')) {
 document.querySelectorAll('.w-dyn-item, .w-richtext, .section_legal').forEach(box => {
   const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   while (tw.nextNode()) { const t = tw.currentNode; if (t.parentElement.closest('script,style,svg')) continue;
-    const re = /(^|[\s(„])([vszkouaiVSZKOUAI]) (?=\S)/g, v = t.data.replace(re, '$1$2\u00a0').replace(re, '$1$2\u00a0'); /* 2×: „a v těle“ */
+    /* (?=\S|$): i „a “ na konci uzlu, když další slovo začíná v sousedním spanu (Lumír: „a −8 cm“) */
+    const re = /(^|[\s(„])([vszkouaiVSZKOUAI]) (?=\S|$)/g, v = t.data.replace(re, '$1$2\u00a0').replace(re, '$1$2\u00a0'); /* 2×: „a v těle“ */
     if (v !== t.data) t.data = v; }
 });
 }
