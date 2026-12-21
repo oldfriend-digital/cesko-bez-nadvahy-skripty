@@ -18,6 +18,20 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
   const cards = pool ? $$('.mega_card', pool) : [];
   // Odkaz karty na stránku poradny: Webflow v seznamu dává „#“, cesta se skládá ze slugu (data-slug z CMS)
   cards.forEach(c => { const h = c.getAttribute('href'); if ((!h || h === '#') && c.dataset.slug) c.setAttribute('href', '/poradna/' + c.dataset.slug); });
+  // Odkazy z CMS listů, které Webflow publikuje bez cíle („#“, nebo jen „/poradny“): vazba na stránku položky
+  // přes API nejde. Cíl podle dat položky: kraj (data-rid, panel data-pane), poradna (data-slug dlaždice),
+  // jinak podle místa poradny v textu odkazu („Brno“, „Praha 14“) z karet megamenu.
+  {
+    const bad = a => { const h = a.getAttribute('href'); return !h || h === '#' || h === '/poradny' || h === '/poradna'; };
+    const byPlace = new Map(cards.map(c => [((c.querySelector('.mega_card-text b') || {}).textContent || '').trim(), c.getAttribute('href')]));
+    $$('a').filter(bad).forEach(a => {
+      const rid = a.dataset.rid || (a.closest('.mega_pane[data-pane]') || {}).dataset?.pane;
+      const tile = a.closest('[data-slug]');
+      if (a.matches('.mega_row, .mega_pane-head a') && rid) a.setAttribute('href', '/poradny/' + rid);
+      else if (tile && !a.matches('[data-cookies-open]')) a.setAttribute('href', '/poradna/' + tile.dataset.slug);
+      else if (byPlace.has(a.textContent.trim())) a.setAttribute('href', byPlace.get(a.textContent.trim()));
+    });
+  }
   const inRegion = rid => cards.filter(c => c.dataset.oblast === rid);
   const addr = c => [(c.querySelector('.mega_card-text small') || {}).textContent, c.dataset.obec].filter(Boolean).map(x => x.trim()).join(', ');
 
@@ -104,7 +118,9 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     if (!groups.length) return;
     groups.forEach(g => {
       const t = g.querySelector('.footer_region'), ul = g.querySelector('.footer_list[data-pane]');
-      if (t && ul && !t.querySelector('a')) { const a = document.createElement('a'); a.href = '/poradny/' + ul.dataset.pane; a.textContent = t.textContent.trim(); t.textContent = ''; t.appendChild(a); }
+      const a0 = t && ul && t.querySelector('a');
+      if (a0 && ['', '#'].includes(a0.getAttribute('href') || '')) a0.setAttribute('href', '/poradny/' + ul.dataset.pane);
+      if (t && ul && !a0) { const a = document.createElement('a'); a.href = '/poradny/' + ul.dataset.pane; a.textContent = t.textContent.trim(); t.textContent = ''; t.appendChild(a); }
     });
     const w = groups.map(g => 1 + g.querySelectorAll('li').length), n = Math.min(3, groups.length);
     let best = null;
