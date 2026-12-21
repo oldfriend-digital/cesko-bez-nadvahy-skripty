@@ -1,9 +1,14 @@
-/* Česko bez nadváhy · skripty webu · build z repa oldfriend-digital/cesko-bez-nadvahy (obnova atributů, webflow/js/cms.js, pevné mezery (webflow/nbsp.py), webflow/js/map.js, design/web-v8/v8.js) */
+/* Česko bez nadváhy · skripty webu · build z repa oldfriend-digital/cesko-bez-nadvahy (obnova atributů, webflow/js/cms.js, pevné mezery (webflow/nbsp.py), vlna (CMS, právní text), webflow/js/map.js, design/web-v8/v8.js) */
 
 // ---- obnova atributů ----
 {
 document.querySelectorAll('[data-hidden]').forEach(el => { el.hidden = true; el.removeAttribute('data-hidden'); });
 document.querySelectorAll('[data-required]').forEach(el => { el.required = true; el.removeAttribute('data-required'); });
+/* Webflow vkládá kolem &nbsp; prázdné komentáře (290<!-- -->&nbsp;<!-- -->Kč); text je pak ve třech uzlech a písmo
+   se mezi nimi nevyrovná (širší o ~1 px). Komentáře pryč a sousední texty spojit jako v prototypu. */
+{ const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT), kom = [];
+  while (tw.nextNode()) if (!tw.currentNode.data.trim()) kom.push(tw.currentNode);
+  const rodice = new Set(kom.map(k => k.parentNode)); kom.forEach(k => k.remove()); rodice.forEach(r => r && r.normalize()); }
 }
 
 // ---- webflow/js/cms.js ----
@@ -288,6 +293,31 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
       b.querySelector('b + span').textContent = t.dataset.tile;
       box.insertBefore(b, other);
     });
+    // Praha: prototyp řadí tlačítka podle čísla obvodu (Praha 1, 4, 6 …), ostatní kraje podle pořadí v CMS
+    const btns = $$('.form_place:not(.is-other)', box), lbl = b => b.querySelector('b').textContent.trim();
+    if (btns.length > 1 && btns.every(b => /^Praha \d+/.test(lbl(b))))
+      btns.sort((a, c) => parseInt(lbl(a).slice(6)) - parseInt(lbl(c).slice(6))).forEach(b => box.insertBefore(b, other));
+    // Kraj s jedinou poradnou: prototyp nemá výběr (1. krok), formulář je rovnou vyplněný jako na stránce poradny
+    if (btns.length === 1) {
+      const form = box.closest('[data-order-form]'), s1 = box.closest('[data-fstep="1"]'), s2 = form && form.querySelector('[data-fstep="2"]');
+      if (form && s1 && s2) {
+        const name = btns[0].dataset.place, p = (window.CBN_PORADNY || []).find(x => x.name === name);
+        const fn = s2.querySelector('[data-fixed-name]'); if (fn) { fn.textContent = p ? p.name + ', ' + p.place : name; fn.removeAttribute('data-fixed-name'); }
+        const fi = s2.querySelector('[data-fixed-input]'); if (fi) { fi.value = name; fi.removeAttribute('data-fixed-input'); }
+        const back = s2.querySelector('[data-fstep-back]');
+        if (back) { const a = document.createElement('a'); a.href = '/objednat'; a.textContent = back.textContent.trim(); back.replaceWith(a); }
+        const line = form.querySelector('[data-form-phone]'), la = line && line.querySelector('a');
+        if (la && p && p.phone) { la.textContent = p.phone; la.href = 'tel:+420' + p.phone.replace(/\s/g, ''); line.hidden = false; line.removeAttribute('data-hidden'); }
+        s1.remove();
+        // Dlaždice jediné poradny: bez „Vybrat tuto poradnu“ a s textem sekce jako v prototypu
+        $$('.section_vyber [data-prefill]').forEach(b => b.remove());
+        const side = document.querySelector('.section_vyber .sh_side p');
+        if (side) side.textContent = 'Detail poradny: terapeut, fotky, jak\u00a0se\u00a0k\u00a0nám dostanete.';
+        while (s2.firstChild) s2.parentNode.insertBefore(s2.firstChild, s2);
+        s2.remove();
+        return;
+      }
+    }
     const vse = other && other.querySelector('b + span'); if (vse && cards.length) vse.textContent = `Všech ${cards.length} ${word(cards.length)} v Česku`;
   });
 
@@ -340,6 +370,9 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     const card = q('[data-thanks-vcard]');
     if (!p.phone) { ['[data-thanks-phone-line]', '[data-thanks-vcard]'].forEach(s => { const el = q(s); if (el) el.remove(); }); return; }
     set('[data-thanks-phone]', p.phone);
+    // Webflow ořízne mezeru před spanem s číslem („spolu.Číslo“); v prototypu je mezi větami mezera
+    { const pl = q('[data-thanks-phone-line]'), pv = pl && pl.previousSibling;
+      if (pv && pv.nodeType === 3 && !/\s$/.test(pv.textContent)) pv.textContent += ' '; }
     if (!card) return;
     // „Uložit číslo do kontaktů“: lidé neznámá čísla nezvedají → vizitka s názvem poradny (jako v prototypu)
     const vcf = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:Nutriční poradna ' + p.place + ' (Česko bez nadváhy)', 'ORG:Česko bez nadváhy;' + p.name,
@@ -380,6 +413,16 @@ for (const el of document.body.querySelectorAll('*')) {
     r[1].forEach(([t, i], k) => { if (!edits.has(t)) edits.set(t, []); edits.get(t).push([i, k === 0 ? '\u00a0' : '']); }); }
   edits.forEach((list, t) => { let d = t.data.split(''); list.forEach(([i, c]) => { d[i] = c; }); t.data = d.join(''); });
 }
+}
+
+// ---- vlna (CMS, právní text) ----
+{
+document.querySelectorAll('.w-dyn-item, .w-richtext, .section_legal').forEach(box => {
+  const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) { const t = tw.currentNode; if (t.parentElement.closest('script,style,svg')) continue;
+    const re = /(^|[\s(„])([vszkouaiVSZKOUAI]) (?=\S)/g, v = t.data.replace(re, '$1$2\u00a0').replace(re, '$1$2\u00a0'); /* 2×: „a v těle“ */
+    if (v !== t.data) t.data = v; }
+});
 }
 
 // ---- webflow/js/map.js ----
@@ -481,7 +524,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
 
   // značky: kraje s počtem (bez výběru), tečky poraden (kraj nebo hledání), „vy“
   const regionMk = R.map(r => { const el = document.createElement('button'); el.type = 'button'; const n = r.items.length, k = matchMedia('(max-width:767px)').matches ? .7 : 1, s = Math.round((n >= 6 ? 64 : n >= 3 ? 54 : 44) * k);
-    el.className = 'map_cluster'; el.style.width = el.style.height = s + 'px'; el.textContent = n; el.setAttribute('aria-label', `${r.name}, ${n} ${word(n)}`);
+    el.className = 'map_cluster'; el.style.width = el.style.height = s + 'px'; el.textContent = n; el.setAttribute('aria-label', `${n} ${word(n)}: ${r.name}`); /* jméno začíná viditelným číslem (axe label-content-name-mismatch) */
     el.addEventListener('click', e => { e.stopPropagation(); pick(r.id); });
     return { r, mk: new GL.Marker({ element: el }).setLngLat(r.c) }; });
   let pinMk = [], youMk = null;
@@ -614,7 +657,11 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
 // Načtení knihovny: s tokenem Mapbox (jako Osmo), bez tokenu MapLibre + OpenFreeMap. Token: window.CBN_MAPBOX_TOKEN z hlavičky webu.
 (() => {
   if (!document.querySelector('[data-map]')) return;
-  const initAll = (GL, STYLE) => document.querySelectorAll('[data-map]').forEach(el => el.dataset.map === 'mini' ? CBN_MINI_INIT(GL, STYLE, el) : CBN_MAP_INIT(GL, STYLE, el));
+  /* Marker.addTo() přepíše aria-label na „Map marker“; vlastní popisky (poradna, kraj s počtem) musí zůstat */
+  const keepLabels = GL => { if (!GL.Marker || GL.Marker.prototype.__cbnLabel) return; const add = GL.Marker.prototype.addTo;
+    GL.Marker.prototype.addTo = function (m) { const el = this.getElement(), lab = el.getAttribute('aria-label'); const r = add.call(this, m); if (lab) el.setAttribute('aria-label', lab); return r; };
+    GL.Marker.prototype.__cbnLabel = true; };
+  const initAll = (GL, STYLE) => keepLabels(GL) || document.querySelectorAll('[data-map]').forEach(el => el.dataset.map === 'mini' ? CBN_MINI_INIT(GL, STYLE, el) : CBN_MAP_INIT(GL, STYLE, el));
   const load = (css, js) => new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l); const s = document.createElement('script'); s.src = js; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   const maplibre = () => load('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(() => initAll(window.maplibregl, 'https://tiles.openfreemap.org/styles/positron'));
   // Webflow: veřejný token Mapboxu (omezený na doménu) se zapne v hlavičce webu: <script>window.CBN_MAPBOX_TOKEN='pk…'</script>. Bez něj MapLibre + OpenFreeMap.
@@ -846,7 +893,8 @@ const formPhone = (form, p) => {
   const cur = /^(oblast|poradn|objednat)/.test(page) ? 'poradny' : page.indexOf('o-nas') === 0 ? 'o-nas' : null;
   $$('[data-nav-link]', bar).forEach(a => { if (a.dataset.navLink === cur) { if (a.tagName === 'A') a.setAttribute('aria-current', 'page'); else a.classList.add('is-current'); } });
   const btn = $('.navbar_toggle', bar), text = $('.navbar_toggle-text', bar);
-  const set = open => { bar.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); text.textContent = open ? 'Zavřít' : 'Menu'; };
+  const set = open => { bar.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); text.textContent = open ? 'Zavřít' : 'Menu'; btn.setAttribute('aria-label', text.textContent); };
+  btn.setAttribute('aria-label', 'Menu');
   btn.addEventListener('click', () => set(!bar.classList.contains('is-open')));
   $$('#menu a', bar).forEach(a => a.addEventListener('click', () => set(false)));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });

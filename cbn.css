@@ -2449,6 +2449,13 @@ span.crew_place a:hover{color:#fff}
 /* Webflow při publikaci zahodí atributy hidden a required: v Designeru jsou jako data-hidden a data-required,
    build-skripty.py je na začátku cbn.js vrátí. Do té doby skryté, ať nic neproblikne. */
 [data-hidden]{display:none!important}
+/* Položka CMS listu nese třídu prototypového <li>; .k3t1_cell nemá v prototypu vlastní display, takže li = list-item */
+.w-dyn-item.k3t1_cell{display:list-item}
+/* Obrázky, jejichž výška v prototypu stojí na width/height v HTML (Webflow je u obrázků nevypisuje):
+   místo pro ně je vyhrazené hned, ne až po načtení (bez poskočení stránky, CLS). Seznam z kontroly
+   „výška závisí na vlastním poměru stran“ přes všechny stránky prototypu. auto = po načtení platí skutečný poměr. */
+img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
+.about-story_figure>img{aspect-ratio:auto 840/1050}
 
 /* ---- text-wrap položek CMS ---- */
 /* třídy z <li> prototypu na položkách CMS */
