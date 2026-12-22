@@ -2456,6 +2456,19 @@ span.crew_place a:hover{color:#fff}
    „výška závisí na vlastním poměru stran“ přes všechny stránky prototypu. auto = po načtení platí skutečný poměr. */
 img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 .about-story_figure>img{aspect-ratio:auto 840/1050}
+/* Hlavička kraje a poradny: skuteční terapeuti (prototyp 21. 12., v8.css). Kraj = skupina 2–3 výřezů, skládá ji cms.js */
+.page-hero_figure.is-group{position:relative}
+.page-hero_figure.is-group img{position:absolute;bottom:0;left:50%;translate:-50% 0;height:100%;width:auto;margin:0}
+.page-hero_figure.is-group[data-n="2"] img:nth-child(1){left:30%;height:97%}
+.page-hero_figure.is-group[data-n="2"] img:nth-child(2){left:70%;z-index:1}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(1){left:15%;height:91%}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(2){left:42%;z-index:1}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(3){left:72%;height:91%}
+/* Do běhu cms.js: obaly CMS listu v hlavičce nehrají roli v rozložení, obecná fotka se nestahuje, když je výřez,
+   a na stránce kraje se neukáže dřív, než je jasné, že výřezy chybí. Zdrojové výřezy v dlaždicích jsou jen data. */
+[data-vyrez-list],[data-vyrez-list] .w-dyn-items,[data-vyrez-list] .w-dyn-item{display:contents}
+.page-hero_figure:has([data-vyrez-list] img[src]:not([src=""],.w-dyn-bind-empty)) [data-zastupny],
+.page-hero_figure[data-crew] [data-zastupny],img[data-vyrez],[data-vyrez-list] img.w-dyn-bind-empty{display:none}
 
 /* ---- text-wrap položek CMS ---- */
 /* třídy z <li> prototypu na položkách CMS */

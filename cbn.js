@@ -18,6 +18,7 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
    s data-oblast (slug kraje) a data-label (Popisek v patičce). Běží před v8.js, ten pak obsluhuje megamenu jako v prototypu. */
 (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const maFotku = i => !!i.getAttribute('src') && !i.classList.contains('w-dyn-bind-empty');
   const word = n => n === 1 ? 'poradna' : n < 5 ? 'poradny' : 'poraden';
   const pool = document.querySelector('[data-mega-pool]');
   const cards = pool ? $$('.mega_card', pool) : [];
@@ -167,6 +168,11 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
   $$('.faq_list').forEach(list => list.querySelectorAll('.faq_num').forEach((el, i) => { el.textContent = String(i + 1).padStart(2, '0'); }));
 
   // ---- Šablona poradny (/poradna/{slug}) ----
+  // Hlavička: výřez terapeuta poradny z CMS přímo do <figure>; bez výřezu zůstane obecná fotka [data-zastupny]
+  $$('[data-vyrez-list]').forEach(list => {
+    const i = $$('img', list).find(maFotku);
+    if (i) { $$('[data-zastupny]', list.parentElement).forEach(z => z.remove()); list.replaceWith(i); } else list.remove();
+  });
   // Odkazy na stránku oblasti: Webflow neumí odkaz na položku z jednoduché reference, slug kraje nese drobečková navigace
   const crumb = document.querySelector('[data-oblast-link][data-oblast]');
   const rid = crumb ? crumb.dataset.oblast : '';
@@ -272,6 +278,22 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
       }
     }
   });
+  // Hlavička kraje: skupina skutečných terapeutů (výřezy z CMS, pole Výřez) místo obecné fotky. Pravidlo z prototypu:
+  // každý jednou, nejdřív kdo má v kraji nejvíc poraden, nejvýš tři; ze tří stojí nejčastější uprostřed.
+  $$('.page-hero_figure[data-crew]').forEach(fig => {
+    const crew = [];
+    $$('.section_vyber .poradna-tile img[data-vyrez]').filter(maFotku).forEach(i => {
+      const src = i.getAttribute('src'), t = crew.find(x => x.src === src);
+      if (t) t.n++; else crew.push({ src, alt: i.alt, n: 1 });
+    });
+    let top = crew.sort((a, b) => b.n - a.n).slice(0, 3);
+    if (top.length === 3) top = [top[1], top[0], top[2]];
+    fig.removeAttribute('data-crew'); // bez výřezů zůstane obecná fotka
+    if (!top.length) return;
+    fig.replaceChildren(...top.map(t => { const i = new Image(); i.alt = t.alt; i.src = t.src; return i; }));
+    fig.classList.add('is-group'); fig.dataset.n = top.length;
+  });
+  $$('img[data-vyrez]').forEach(i => i.remove());
   // Počet poraden v kraji a tvar slova („1 poradna“, „3 poradny“, „5 poraden“)
   const vKraji = $$('.section_vyber .poradna-tile').length;
   $$('[data-count="kraj"]').forEach(el => { el.textContent = vKraji; });
