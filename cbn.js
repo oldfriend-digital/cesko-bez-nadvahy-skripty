@@ -656,6 +656,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   drawMarkers(); drawList();
   const QS = new URLSearchParams(location.search); map.once('load', async () => { if (QS.get('q')) { const h = await geocode(QS.get('q')); if (h) locate(h.ll, { name: h.name, sub: h.sub }); } else if (QS.get('kraj')) pick(QS.get('kraj')); });
   window.CBN_MAP = { pick, locate, clear, select, map, S, ALL, kmTxt, ordered, byDist, lib: GL === window.mapboxgl ? 'mapbox' : 'maplibre' };
+  document.dispatchEvent(new Event('cbn:map'));
 };
 
 // Malá mapa (stránka oblasti, poradny, děkovací): data-map="mini" + data-region="praha" nebo data-poradna="jmk:0"
@@ -688,13 +689,26 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
   const load = (css, js) => new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l); const s = document.createElement('script'); s.src = js; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   const maplibre = () => load('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(() => initAll(window.maplibregl, 'https://tiles.openfreemap.org/styles/positron'));
   // Webflow: veřejný token Mapboxu (omezený na doménu) se zapne v hlavičce webu: <script>window.CBN_MAPBOX_TOKEN='pk…'</script>. Bez něj MapLibre + OpenFreeMap.
-  const token = Promise.resolve(window.CBN_MAPBOX_TOKEN || null);
-  token.then(t => {
+  // Knihovna mapy (175 kB a půl vteřiny práce telefonu) se načte, až když je potřeba: při prvním posunu, dotyku nebo klávese,
+  // když je mapa ve výřezu, nebo když adresa nese hledání (?q=, ?kraj=). Hledání odeslané dřív, než je mapa hotová, se po načtení zopakuje.
+  const start = () => Promise.resolve(window.CBN_MAPBOX_TOKEN || null).then(t => {
     if (!t) return maplibre();
-    load('https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css', 'https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js')
+    return load('https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css', 'https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js')
       .then(() => { window.mapboxgl.accessToken = t; initAll(window.mapboxgl, 'mapbox://styles/mapbox/light-v11'); })
       .catch(maplibre);
   });
+  let bezi = null, hotovo = false;
+  const EV = ['scroll', 'pointerdown', 'pointermove', 'touchstart', 'keydown', 'focusin'];
+  const spust = () => { if (bezi) return bezi; EV.forEach(e => removeEventListener(e, spust, true)); io && io.disconnect();
+    return (bezi = start().catch(() => {}).then(() => { hotovo = true; })); };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) spust(); }) : null;
+  EV.forEach(e => addEventListener(e, spust, { capture: true, passive: true }));
+  document.addEventListener('submit', e => { const f = e.target.closest('[data-map-find]'); if (hotovo || !f) return;
+    e.preventDefault(); e.stopImmediatePropagation(); spust().then(() => f.requestSubmit()); }, true);
+  document.addEventListener('click', e => { const g = e.target.closest('[data-map-find] [data-geo]'); if (hotovo || !g) return;
+    e.preventDefault(); e.stopImmediatePropagation(); spust().then(() => g.click()); }, true);
+  if (/[?&](q|kraj)=/.test(location.search) || !io) spust();
+  else document.querySelectorAll('[data-map]').forEach(el => io.observe(el));
 })();
 }
 
@@ -1007,9 +1021,8 @@ const formPhone = (form, p) => {
   const isCZ = b => Array.isArray(b) && Array.isArray(b[0]) && b[0][0] === CZ[0][0] && b[0][1] === CZ[0][1] && b[1][0] === CZ[1][0] && b[1][1] === CZ[1][1];
   const pad = () => { const p = { top: 40, bottom: 40, left: 40, right: 40 };
     if (panel && getComputedStyle(panel).position === 'absolute') p.left = panel.offsetLeft + panel.offsetWidth + 40; return p; };
-  let tries = 0;
   const hook = () => {
-    const M = window.CBN_MAP; if (!M || !M.map) { if (++tries < 150) setTimeout(hook, 100); return; }
+    const M = window.CBN_MAP; if (!M || !M.map) { document.addEventListener('cbn:map', hook, { once: true }); return; }
     const map = M.map, fit = map.fitBounds.bind(map);
     map.fitBounds = (b, o) => fit(b, isCZ(b) ? { ...(o || {}), padding: pad() } : o);
     const overview = () => { if (!M.S.act && !M.S.you && !M.S.sel) map.fitBounds(CZ, { duration: 0 }); };

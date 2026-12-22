@@ -2374,7 +2374,7 @@ span.crew_place a:hover{color:#fff}
 .finder_input::placeholder{color:#5f6a8c}
 @media screen and (max-width: 767px){.map_pin::before{content:"";position:absolute;inset:-12px;border-radius:50%}}
 .map_row::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:var(--_theme---border--primary)}
-.page-hero_bg::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(https://cdn.jsdelivr.net/gh/oldfriend-digital/cesko-bez-nadvahy-skripty@main/foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
+.page-hero_bg::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
 @media screen and (max-width: 767px){.page-hero_bg::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
 .form_input::placeholder{color:#5f6a8c}
 .pick_group:last-child{margin-bottom:0}
@@ -2391,20 +2391,20 @@ span.crew_place a:hover{color:#fff}
 .why-strip_item:first-child{padding-left:0;border-left:0}
 @media screen and (max-width: 767px){.why-strip_item:first-child{padding-top:0;border-top:0}}
 .sh_label::before{content:"";flex:none;width:16px;height:2px;border-radius:1px;background:var(--_theme---text--mark)}
-.hero_panel::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;height:100%;transform:none;filter:none;opacity:1;background:url(https://cdn.jsdelivr.net/gh/oldfriend-digital/cesko-bez-nadvahy-skripty@main/foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;left:0;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 80%);mask-image:linear-gradient(90deg,transparent 38%,#000 80%)}
+.hero_panel::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;height:100%;transform:none;filter:none;opacity:1;background:url(foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;left:0;width:100%;-webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 80%);mask-image:linear-gradient(90deg,transparent 38%,#000 80%)}
 @media screen and (max-width: 767px){.hero_panel::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
-.zaver_panel::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(https://cdn.jsdelivr.net/gh/oldfriend-digital/cesko-bez-nadvahy-skripty@main/foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
+.zaver_panel::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
 @media screen and (max-width: 767px){.zaver_panel::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
-.about-cta::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(https://cdn.jsdelivr.net/gh/oldfriend-digital/cesko-bez-nadvahy-skripty@main/foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
+.about-cta::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
 @media screen and (max-width: 767px){.about-cta::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
-.section_proc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(https://cdn.jsdelivr.net/gh/oldfriend-digital/cesko-bez-nadvahy-skripty@main/foto/v13/textura-metr.svg) 50% 58%/2600px 900px no-repeat}
+.section_proc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(foto/v13/textura-metr.svg) 50% 58%/2600px 900px no-repeat}
 @media screen and (max-width: 767px){.section_proc::before{background-size:1700px 588px;background-position:50% 30%}}
 .contact_row:last-child{border-bottom:0}
 .k3j2_axis::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:1px solid var(--_theme---border--primary)}
 @media screen and (max-width: 991px){.k3j2_axis::before{left:5px;right:auto;top:6px;bottom:6px;border-top:0;border-left:1px solid var(--_theme---border--primary)}}
 .k3j2_step::before{content:"";position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;outline:4px solid var(--neutral--white);background:var(--neutral--navy-900)}
 @media screen and (max-width: 991px){.k3j2_step::before{top:6px}}
-.section_dotazy.is-band::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;pointer-events:none;background:url(https://cdn.jsdelivr.net/gh/oldfriend-digital/cesko-bez-nadvahy-skripty@main/foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;-webkit-mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%);mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%)}
+.section_dotazy.is-band::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;pointer-events:none;background:url(foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;-webkit-mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%);mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%)}
 @media screen and (max-width: 767px){.section_dotazy.is-band::before{width:100%;height:480px;-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}}
 
 /* ---- webflow/oprava.css ---- */
