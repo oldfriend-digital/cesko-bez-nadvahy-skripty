@@ -735,8 +735,9 @@ const byName = n => PORADNY.find(p => p.name === n);
     brand.style.setProperty('--brand-size', size + 'px');
     document.documentElement.style.setProperty('--brand-size', size + 'px'); // v15: Závěr nikdy větší než značka (spec 6.3 bod 4)
     panel.style.setProperty('--people-top', (parseFloat(cs.paddingTop) + size * 0.44) + 'px'); // hlavy sahají do spodní poloviny písmen
-    panel.style.setProperty('--people-pull', (size * 0.22) + 'px'); // mobil: hlavy jen přes spodní hranu písmen (hodnotitel 1. 12.)
+    panel.style.setProperty('--people-pull', (size * 0.22) + 'px');
   };
+  fit();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
   new ResizeObserver(fit).observe(panel);
 })();
@@ -986,6 +987,7 @@ const formPhone = (form, p) => {
     el.style.whiteSpace = wrap ? 'normal' : 'nowrap';
     el.style.fontSize = Math.floor(Math.min(size, max) * 10) / 10 + 'px';
   });
+  fit();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 80); });
 })();
