@@ -2469,6 +2469,13 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 [data-vyrez-list],[data-vyrez-list] .w-dyn-items,[data-vyrez-list] .w-dyn-item{display:contents}
 .page-hero_figure:has([data-vyrez-list] img[src]:not([src=""],.w-dyn-bind-empty)) [data-zastupny],
 .page-hero_figure[data-crew] [data-zastupny],img[data-vyrez],[data-vyrez-list] img.w-dyn-bind-empty{display:none}
+/* Megamenu při růstu sítě (zkouška 14 krajů a 60 poraden 22. 12.): panel sahá přes všechny kraje (v prototypu pevně 7 řádků)
+   a vysoká nabídka se posouvá uvnitř, aby nekončila pod okrajem obrazovky. Se šesti kraji beze změny. */
+@media screen and (min-width:992px){
+  .mega_grid[style*="--mega-radku"] .mega_pane{grid-row:1/span calc(var(--mega-radku) + 1)}
+  .mega_grid[style*="--mega-radku"]{grid-template-rows:repeat(var(--mega-radku),auto) minmax(0,1fr)}
+  .mega{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+}
 
 /* ---- text-wrap položek CMS ---- */
 /* třídy z <li> prototypu na položkách CMS */

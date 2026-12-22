@@ -70,7 +70,7 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     const row = pane.parentElement.querySelector('.mega_row');
     if (row) {
       row.setAttribute('aria-controls', pane.id);
-      const cnt = row.querySelector('.mega_row-count'); if (cnt) cnt.setAttribute('aria-label', `${n} ${word(n)}`);
+      const cnt = row.querySelector('.mega_row-count'); if (cnt) { cnt.textContent = n; cnt.setAttribute('aria-label', `${n} ${word(n)}`); } // skutečný počet, ne ručně psané pole
       const on = i === 0; row.classList.toggle('is-active', on); row.setAttribute('aria-expanded', String(on)); pane.hidden = !on;
     }
   });
@@ -81,6 +81,7 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     if (!list) return;
     let top = list; while (top.parentElement !== grid) top = top.parentElement;
     $$('.mega_row, .mega_pane', list).forEach(el => grid.insertBefore(el, top));
+    const radku = $$('.mega_row', grid).length; if (radku > 6) grid.style.setProperty('--mega-radku', radku); // prototyp počítá se 6 kraji
     if (top === list) top.remove(); else { list.remove(); if (!top.querySelector('.mega_card, .mega_row')) top.hidden = true; }
   });
 
