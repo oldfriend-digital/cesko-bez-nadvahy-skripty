@@ -1,4 +1,4 @@
-/* Česko bez nadváhy · skripty webu · build z repa oldfriend-digital/cesko-bez-nadvahy (obnova atributů, webflow/js/cms.js, pevné mezery (webflow/nbsp.py), vlna (CMS, právní text), webflow/js/map.js, design/web-v8/v8.js) */
+/* Česko bez nadváhy · skripty webu · build z repa oldfriend-digital/cesko-bez-nadvahy (obnova atributů, webflow/js/cms.js, pevné mezery (webflow/nbsp.py), vlna (CMS, právní text), webflow/js/map.js, design/web-v8/v8.js, webflow/js/cookies.js) */
 
 // ---- obnova atributů ----
 {
@@ -34,7 +34,7 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
       const rid = a.dataset.rid || (a.closest('.mega_pane[data-pane]') || {}).dataset?.pane;
       const tile = a.closest('[data-slug]');
       if (a.matches('.mega_row, .mega_pane-head a') && rid) a.setAttribute('href', '/poradny/' + rid);
-      else if (tile && !a.matches('[data-cookies-open]')) a.setAttribute('href', '/poradna/' + tile.dataset.slug);
+      else if (tile && !a.matches('[data-cookies-otevrit]')) a.setAttribute('href', '/poradna/' + tile.dataset.slug);
       else if (byPlace.has(a.textContent.trim())) a.setAttribute('href', byPlace.get(a.textContent.trim()));
     });
   }
@@ -834,7 +834,7 @@ $$('[data-order-form]').forEach(f => f.addEventListener('submit', e => {
     return;
   }
   // odešle Webflow (přesměrování /dekujeme v nastavení formuláře), poradnu si Děkujeme vezme ze sessionStorage (cms.js)
-  try { sessionStorage.setItem('cbn-poradna', poradna); } catch (x) {}
+  try { sessionStorage.setItem('cbn-poradna', poradna); sessionStorage.setItem('cbn-odeslano', poradna || ''); } catch (x) {} // cbn-odeslano: měření (cookies.js)
   const card = f.closest('.form_component'); if (card) card.setAttribute('aria-busy', 'true');
 }));
 // „Raději voláte? …“ podle vybrané poradny (oblast krok 2, /objednat krok 2)
@@ -1106,4 +1106,137 @@ const formPhone = (form, p) => {
   };
   fit(); addEventListener('resize', fit); addEventListener('load', fit);
 })();
+}
+
+// ---- webflow/js/cookies.js ----
+{
+// Cookie lišta a měření (OFS postup ofs-cookies 0.1.0, vzor MiniMedica; Vašek 22. 12. 2026: „cookies listu nahid, mame na to v ofs postup“).
+// Proti šabloně navíc: měření přes GTM místo gtag.js (Vašek: „Staci asi gtm“), druhá kategorie Marketing s panelem Nastavit
+// (Google Ads a Meta, bod A16 od Ondry) a události pro měření poptávek.
+//
+// Základní režim Consent Mode: dokud návštěvník nic nepovolí, od Googlu se nenačte nic.
+// Volba je v localStorage „cbn-souhlas“: {v, id, ts, analytika, marketing}. Souhlas 12 měsíců, odmítnutí 6 měsíců,
+// jiná verze textu lišty = zeptat se znovu. Do evidence (Google tabulka klienta, webflow/pravni/souhlasy-apps-script.gs) jde
+// sendBeacon s kódem volby, časem, volbou, verzí a cestou stránky; bez IP a bez údajů o prohlížeči.
+// Test (*.webflow.io, localhost): lišta běží celá, GTM se jen vypíše do konzole, ať testy nekazí data; ?cookies-ga=test ho načte.
+// Ostrá doména: dokud není KONFIG.ostre true, skript tam nedělá nic (lišta zůstane skrytá, neměří se).
+//
+// Markup je ve Webflow v komponentě Footer (texty se upravují tam): [data-cookies-lista], [data-cookies-volba="prijmout|odmitnout|nastavit"],
+// [data-cookies-kategorie="analytika|marketing"] (přepínače), [data-cookies-nastaveni] (panel), [data-cookies-stav], [data-cookies-otevrit] (odkaz).
+const KONFIG = {
+  verze: '2026-12-22',      // datum textu lišty; změna textu = nová verze = všichni se zeptají znovu
+  gtm: 'GTM-M4RG3R5M',
+  evidence: '',             // URL /exec Apps Scriptu klienta; doplní se, až ho klient nasadí
+  ostre: false,             // true až po schválení textů klientem a souhlasu Vaška s ostrým spuštěním
+  ostraDomena: /(^|\.)ceskobeznadvahy\.cz$/,
+  klic: 'cbn-souhlas', dnyAno: 365, dnyNe: 182,
+};
+const host = location.hostname, ostra = KONFIG.ostraDomena.test(host);
+if (!ostra || KONFIG.ostre) {
+  const mereniTest = !ostra && /[?&]cookies-ga=test\b/.test(location.search);
+  const lista = document.querySelector('[data-cookies-lista]');
+  if (lista && lista.parentNode !== document.body) document.body.append(lista); // z patičky do body, ať ji nezakryje obsah
+  const cast = s => lista ? [...lista.querySelectorAll(s)] : [];
+  const ma = v => !!(v && (v.analytika || v.marketing));
+
+  const nacti = () => { try {
+    const s = JSON.parse(localStorage.getItem(KONFIG.klic) || 'null');
+    if (!s || s.v !== KONFIG.verze || typeof s.analytika !== 'boolean' || typeof s.marketing !== 'boolean' || !s.id || !s.ts) return null;
+    const stari = Date.now() - Date.parse(s.ts);
+    return stari >= 0 && stari <= (ma(s) ? KONFIG.dnyAno : KONFIG.dnyNe) * 864e5 ? s : null;
+  } catch (e) { return null; } };
+  const noveId = () => { if (crypto.randomUUID) return crypto.randomUUID();
+    const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => (x + 256).toString(16).slice(1)).join('');
+    return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
+
+  // Consent Mode v2 a GTM (support.google.com/tagmanager/answer/14847097): default → update → start → gtm.js
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  const souhlas = v => { const a = v.analytika ? 'granted' : 'denied', m = v.marketing ? 'granted' : 'denied';
+    return { analytics_storage: a, ad_storage: m, ad_user_data: m, ad_personalization: m }; };
+  window.gtag('consent', 'default', souhlas({}));
+  let nacteno = false;
+  const spust = v => {
+    if (!ma(v)) return;
+    window.gtag('consent', 'update', souhlas(v));
+    if (nacteno) return; nacteno = true;
+    if (!ostra && !mereniTest) { console.info('[cookies] test: ' + KONFIG.gtm + ' by se teď načetl (souhlas). Na testu se nenačítá, ?cookies-ga=test ho načte.'); return; }
+    window.gtag('js', new Date());
+    const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=' + KONFIG.gtm; document.head.append(s);
+  };
+  // Odvolání: smazat, co uložila statistika (Google Analytics) a marketing (Google Ads, Meta), na všech úrovních domény
+  const smaz = () => { const h = host.split('.'), domeny = ['', ...h.map((_, i) => '; domain=.' + h.slice(i).join('.'))];
+    document.cookie.split('; ').map(c => c.split('=')[0]).filter(n => /^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(n))
+      .forEach(n => domeny.forEach(d => { document.cookie = `${n}=; max-age=0; path=/${d}`; })); };
+
+  const zapisEvidenci = (s, akce) => {
+    const url = (lista && lista.getAttribute('data-cookies-evidence')) || KONFIG.evidence;
+    if (!url || !navigator.sendBeacon) { if (!ostra) console.info('[cookies] evidence: URL zatím není, nic se neposílá', JSON.stringify(s), akce); return; }
+    try { navigator.sendBeacon(url, new Blob([JSON.stringify({ id: s.id, cas: s.ts, analytika: s.analytika, marketing: s.marketing, verze: s.v, akce, stranka: location.pathname, test: ostra ? 0 : 1 })], { type: 'text/plain;charset=utf-8' })); } catch (e) {}
+  };
+
+  let volba = nacti(), predchozi = null;
+  const panel = cast('[data-cookies-nastaveni]')[0], vic = cast('[data-cookies-volba="nastavit"]')[0], prepinace = cast('[data-cookies-kategorie]');
+  const textVic = vic ? vic.textContent : '';
+  const rozbal = ano => { if (!panel || !vic) return; panel.hidden = !ano; vic.setAttribute('aria-expanded', String(ano)); vic.textContent = ano ? (vic.getAttribute('data-ulozit') || 'Uložit výběr') : textVic; };
+  const vyska = () => { if (lista && lista.classList.contains('is-open')) document.documentElement.style.setProperty('--cookies-h', lista.offsetHeight + 'px'); };
+  const otevri = rucne => {
+    if (!lista) return;
+    const stav = cast('[data-cookies-stav]')[0];
+    if (stav) { stav.hidden = !(volba && rucne);
+      if (volba && rucne) { const d = new Date(volba.ts), co = [volba.analytika && 'statistika', volba.marketing && 'marketing'].filter(Boolean);
+        stav.textContent = `Teď: ${co.length ? 'povoleno ' + co.join(' a\u00a0') : 'jen nezbytné'}, od\u00a0${d.getDate()}.\u00a0${d.getMonth() + 1}.\u00a0${d.getFullYear()}. Kód vaší volby: ${volba.id.slice(0, 8)}.`; } }
+    prepinace.forEach(b => b.setAttribute('aria-checked', String(!!(volba && volba[b.dataset.cookiesKategorie]))));
+    rozbal(!!rucne);
+    lista.hidden = false; lista.classList.add('is-open'); document.documentElement.classList.add('cookies-open'); vyska();
+    if (rucne) { predchozi = document.activeElement; lista.tabIndex = -1; lista.focus({ preventScroll: true }); }
+  };
+  const zavri = () => { lista.classList.remove('is-open'); lista.hidden = true; document.documentElement.classList.remove('cookies-open'); document.documentElement.style.removeProperty('--cookies-h');
+    if (predchozi && predchozi.focus) predchozi.focus({ preventScroll: true }); predchozi = null; };
+  const zvol = v => {
+    const driv = volba;
+    volba = { v: KONFIG.verze, id: (driv && driv.id) || noveId(), ts: new Date().toISOString(), analytika: !!v.analytika, marketing: !!v.marketing };
+    try { localStorage.setItem(KONFIG.klic, JSON.stringify(volba)); } catch (e) {}
+    const stejne = driv && driv.analytika === volba.analytika && driv.marketing === volba.marketing;
+    zapisEvidenci(volba, driv ? (stejne ? 'potvrzeni' : 'zmena') : 'prvni');
+    zavri();
+    // Odebraný souhlas: smazat uložené a načíst stránku znovu, už běžící měření jinak vypnout nejde
+    if (driv && ((driv.analytika && !volba.analytika) || (driv.marketing && !volba.marketing))) { smaz(); location.reload(); return; }
+    spust(volba);
+  };
+  window.ofsCookies = { otevri: () => otevri(true), stav: nacti, verze: KONFIG.verze };
+
+  if (volba) spust(volba); else smaz();
+
+  // Události pro GTM, jen se souhlasem se statistikou a bez osobních a zdravotních údajů: generate_lead (odeslaná poptávka,
+  // jednou na /dekujeme), klik_telefon, klik_email
+  const udalost = (event, data) => { if (volba && volba.analytika) window.dataLayer.push({ event, ...data }); };
+  if (/^\/dekujeme\/?$/.test(location.pathname)) {
+    let odeslano = null; try { odeslano = sessionStorage.getItem('cbn-odeslano'); sessionStorage.removeItem('cbn-odeslano'); } catch (e) {}
+    if (odeslano !== null) udalost('generate_lead', { poradna: odeslano || 'neurčeno' });
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="tel:"],a[href^="mailto:"]'); if (!a) return;
+    udalost(a.protocol === 'tel:' ? 'klik_telefon' : 'klik_email', { kontakt: decodeURIComponent(a.pathname), stranka: location.pathname });
+  }, true);
+
+  if (lista) {
+    lista.querySelectorAll('button').forEach(b => { b.type = 'button'; });
+    lista.addEventListener('click', e => {
+      const p = e.target.closest('[data-cookies-kategorie]'); if (p) { p.setAttribute('aria-checked', String(p.getAttribute('aria-checked') !== 'true')); return; }
+      const b = e.target.closest('[data-cookies-volba]'); if (!b) return; e.preventDefault();
+      const co = b.getAttribute('data-cookies-volba');
+      if (co === 'prijmout') zvol({ analytika: true, marketing: true });
+      else if (co === 'odmitnout') zvol({});
+      else if (panel.hidden) { rozbal(true); vyska(); }
+      else zvol(Object.fromEntries(prepinace.map(x => [x.dataset.cookiesKategorie, x.getAttribute('aria-checked') === 'true'])));
+    });
+    // Escape zavře jen lištu otevřenou znovu z odkazu; při první návštěvě je potřeba vybrat
+    lista.addEventListener('keydown', e => { if (e.key === 'Escape' && volba) { e.preventDefault(); zavri(); } });
+    addEventListener('resize', vyska);
+    // první návštěva: až po načtení, ať lišta nezdržuje první pohled
+    if (!volba) { const start = () => setTimeout(() => { if (!volba) otevri(false); }, 600); document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true }); }
+  }
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-cookies-otevrit]'); if (!a || !lista) return; e.preventDefault(); otevri(true); });
+}
 }

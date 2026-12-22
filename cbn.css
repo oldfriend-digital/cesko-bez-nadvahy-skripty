@@ -1,4 +1,4 @@
-/* Česko bez nadváhy · globální CSS · build z repa oldfriend-digital/cesko-bez-nadvahy (webflow/zaklad.css, webflow/out/global.css, webflow/out/pseudo.css, webflow/oprava.css, text-wrap položek CMS) */
+/* Česko bez nadváhy · globální CSS · build z repa oldfriend-digital/cesko-bez-nadvahy (webflow/zaklad.css, webflow/out/global.css, webflow/out/pseudo.css, webflow/oprava.css, webflow/cookies.css, text-wrap položek CMS) */
 
 /* ---- webflow/zaklad.css ---- */
 /* ČBN · vyrovnání základního CSS Webflow (webflow.css) na stav prototypu (21. 12. 2026).
@@ -2476,6 +2476,50 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
   .mega_grid[style*="--mega-radku"]{grid-template-rows:repeat(var(--mega-radku),auto) minmax(0,1fr)}
   .mega{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
 }
+
+/* ---- webflow/cookies.css ---- */
+/* Cookie lišta (OFS postup ofs-cookies 0.1.0): karta vpravo dole s logem, obsah přímo na ploše. Vidět jen s třídou is-open
+   (dává ji cookies.js), protože atribut hidden Webflow při publikaci zahodí; bez JS se neukáže. Barvy jsou jen proměnné webu.
+   Body se neodsazuje (bílý pruh pod patičkou), na mobilu dostane místo pod lištou patička. */
+.cookies_component{position:fixed;right:24px;bottom:24px;z-index:60;width:min(26rem,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;padding:24px;border-radius:var(--_sizes---radius--large);background:var(--_theme---background--surface);color:var(--_theme---text--body);box-shadow:0 24px 60px -20px rgba(11,21,51,.35),0 2px 8px rgba(11,21,51,.08);text-align:left}
+.cookies_component:not(.is-open),.cookies_component [hidden]{display:none}
+.cookies_component:focus{outline:none}
+.cookies_component.is-open{animation:cookies-in 500ms cubic-bezier(.2,.7,.2,1) both}
+@keyframes cookies-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cookies_logo{display:block;width:auto;height:36px;margin:0 0 16px}
+.cookies_heading{margin:0;font-size:1.25rem;line-height:1.25;letter-spacing:-.01em}
+.cookies_text{margin:8px 0 0;font-size:1rem;line-height:1.5;text-wrap:pretty}
+.cookies_link{color:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.cookies_stav{margin:12px 0 0;font-size:.875rem;line-height:1.45;color:var(--_theme---text--muted)}
+.cookies_settings{margin-top:16px;border-top:1px solid var(--_theme---border--primary)}
+.cookies_row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:12px 0;border-bottom:1px solid var(--_theme---border--primary)}
+.cookies_name{margin:0;font-weight:600;line-height:1.4}
+.cookies_note{margin:2px 0 0;font-size:.875rem;line-height:1.45;color:var(--_theme---text--muted)}
+.cookies_always{flex:none;margin:0;font-size:.875rem;color:var(--_theme---text--muted)}
+.cookies_switch{position:relative;flex:none;width:52px;height:32px;padding:0;border:0;border-radius:var(--_sizes---radius--round);background:#646e94;cursor:pointer;transition:background 160ms cubic-bezier(.2,.7,.2,1)}
+.cookies_switch::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate 160ms cubic-bezier(.2,.7,.2,1)}
+.cookies_switch[aria-checked=true]{background:var(--_theme---button-primary--background)}
+.cookies_switch[aria-checked=true]::after{translate:20px 0}
+/* Obě hlavní tlačítka stejná: velikost, barva, váha */
+.cookies_actions{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:20px}
+.cookies_actions .button{width:100%;height:48px;padding:0 12px}
+.cookies_more{grid-column:1/-1;justify-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--_theme---text--body);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.cookies_actions{margin-bottom:-12px}
+@media (max-width:767px){
+.cookies_component{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;max-height:calc(100dvh - 24px);padding:20px;border-radius:var(--_sizes---radius--medium)}
+.cookies_logo{height:28px;margin-bottom:12px}
+.cookies_heading{font-size:1.125rem}
+.cookies_text{margin-top:6px;font-size:.9375rem}
+.cookies_actions{margin-top:16px}
+html.cookies-open .footer_component{padding-bottom:calc(var(--cookies-h,0px) + 24px)}
+}
+@media (max-width:479px){
+/* rozbalené nastavení na malém telefonu: bez loga, ať je vidět i Uložit výběr */
+.cookies_component:has(.cookies_settings:not([hidden])) .cookies_logo{display:none}
+.cookies_row{gap:16px;padding:8px 0}
+}
+@media (prefers-reduced-motion:reduce){.cookies_component.is-open{animation:none}.cookies_switch,.cookies_switch::after{transition:none}}
+@media print{.cookies_component{display:none}}
 
 /* ---- text-wrap položek CMS ---- */
 /* třídy z <li> prototypu na položkách CMS */
