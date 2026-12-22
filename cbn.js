@@ -70,7 +70,7 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     const row = pane.parentElement.querySelector('.mega_row');
     if (row) {
       row.setAttribute('aria-controls', pane.id);
-      const cnt = row.querySelector('.mega_row-count'); if (cnt) { cnt.textContent = n; cnt.setAttribute('aria-label', `${n} ${word(n)}`); } // skutečný počet, ne ručně psané pole
+      const cnt = row.querySelector('.mega_row-count'); if (cnt) { cnt.textContent = n; cnt.setAttribute('role', 'img'); cnt.setAttribute('aria-label', `${n} ${word(n)}`); } // skutečný počet, ne ručně psané pole
       const on = i === 0; row.classList.toggle('is-active', on); row.setAttribute('aria-expanded', String(on)); pane.hidden = !on;
     }
   });
@@ -458,6 +458,13 @@ document.querySelectorAll('.w-dyn-item, .w-richtext, .section_legal').forEach(bo
 // Webflow: kraje a poradny skládá z CMS webflow/js/cms.js (window.CBN_REGIONS), tady se už nedefinují.
 window.CBN_REGIONS = window.CBN_REGIONS || [];
 
+// Hledání míst bez Mapboxu: tabulka obcí a všech PSČ (webflow/mista.json, skládá ji webflow/mista.py) leží vedle skriptu
+// a stáhne se až při prvním hledání. Když se nestáhne, zůstane krátký seznam měst (TOWNS).
+const CBN_MISTA_URL = ((document.currentScript || {}).src || '').replace(/[^/]*$/, '') + 'mista.json';
+let CBN_MISTA = null;
+const cbnMista = () => CBN_MISTA || (CBN_MISTA = fetch(CBN_MISTA_URL).then(r => r.ok ? r.json() : null).catch(() => null).then(d => { if (!d) CBN_MISTA = null; return d; }));
+document.addEventListener('focusin', e => { if (e.target.closest && e.target.closest('[data-map-find]')) cbnMista(); }, { once: true });
+
 // Skloňování názvů míst (Vašek 1. 12.: „místo 14 km od místa Vysoký Újezd, by bylo 14 km od Vysokého Újezdu“).
 // Pravidla pro běžné tvary (přídavné jméno + podstatné, -ice, -ec, -ov, -ín, -a, -o); co nepozná, vrátí null a text zůstane bez skloňování.
 // Pro výrobu: vlastní tabulka PSČ → obec i s 2. a 3. pádem (bez poplatků za Geocoding).
@@ -517,7 +524,7 @@ const CBN_TINT = map => map.on('load', () => { // světlý styl dobarvený do mo
   });
 });
 // Citace podkladů jen jako malé „i“ (Vašek 1. 12.: „čím míň externího brandingu, tím líp“); logo Mapboxu podmínky vyžadují.
-const CBN_ATTR = (GL, map) => map.addControl(new GL.AttributionControl({ compact: true }), 'bottom-right');
+const CBN_ATTR = (GL, map) => map.addControl(new GL.AttributionControl({ compact: true, customAttribution: 'Místa: GeoNames' }), 'bottom-right');
 
 const CBN_MAP_INIT = (GL, STYLE, root) => {
   root = root || document.querySelector('[data-map]'); if (!root) return;
@@ -564,7 +571,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
       o.el = el; pinMk.push(new GL.Marker({ element: el }).setLngLat([o.lon, o.lat]).addTo(map));
     });
     if (youMk) youMk.remove(); youMk = null;
-    if (S.you) { const el = document.createElement('div'); el.className = 'map_you'; el.setAttribute('aria-label', 'Vaše místo'); youMk = new GL.Marker({ element: el }).setLngLat([S.you[1], S.you[0]]).addTo(map); }
+    if (S.you) { const el = document.createElement('div'); el.className = 'map_you'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Vaše místo'); youMk = new GL.Marker({ element: el }).setLngLat([S.you[1], S.you[0]]).addTo(map); }
   };
   const fly = () => {
     const opt = { padding: pad(70), duration: STILL ? 0 : 900, maxZoom: 12 };
@@ -575,7 +582,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
 
   // seznam vedle mapy
   const list = root.querySelector('.map_list');
-  const kmTxt = d => d < 2 ? 'do 2 km' : `${Math.round(d)} km`;
+  const kmTxt = d => d < 2 ? 'do 2 km' : `${S.place?.odhad ? 'asi ' : ''}${Math.round(d)} km`; /* odhad = poloha PSČ podle okolních PSČ (mista.py) */
   const fromTxt = () => { const n = S.place?.name; if (!n || n === 'vaše poloha') return 'vaší polohy'; const g = window.CBN_CASE.gen(n); return g || `místa ${n}`; };
   const toTxt = () => { const n = S.place?.name; if (!n || n === 'vaše poloha') return 'vaší poloze'; const d = window.CBN_CASE.dat(n); return d ? `k ${d}` : `k místu ${n}`; };
   const card = o => `<article class="map_row${S.foc === o ? ' is-active' : ''}" data-k="${ALL.indexOf(o)}" tabindex="0"><span class="map_row_name">${o.n}</span><span class="map_row_addr">${o.a}${S.you ? ` · ${o.r.name}` : ''}</span>${S.you ? `<span class="map_row_dist">${kmTxt(o.d)}</span>` : ''}</article>`;
@@ -626,7 +633,20 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   // hledání: Mapbox Geocoding (PSČ → obec, poloha → obec), bez tokenu zkrácená tabulka
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   const TOWNS = { praha: [50.08, 14.43], brno: [49.195, 16.61], ostrava: [49.835, 18.29], plzen: [49.747, 13.378], liberec: [50.767, 15.056], olomouc: [49.594, 17.251], 'ceske budejovice': [48.975, 14.474], 'hradec kralove': [50.209, 15.833], pardubice: [50.038, 15.779], zlin: [49.226, 17.667], jihlava: [49.396, 15.591], tabor: [49.414, 14.658], pisek: [49.309, 14.148], pelhrimov: [49.431, 15.223], 'jindrichuv hradec': [49.144, 15.003], prostejov: [49.472, 17.107], kladno: [50.147, 14.103] };
-  const local = raw => { const q = norm(raw); const k = TOWNS[q] ? q : q.length > 2 && Object.keys(TOWNS).find(t => t.startsWith(q)); return k ? { ll: TOWNS[k], name: raw.trim(), sub: '' } : null; };
+  const mestoZ = raw => { const q = norm(raw); const k = TOWNS[q] ? q : q.length > 2 && Object.keys(TOWNS).find(t => t.startsWith(q)); return k ? { ll: TOWNS[k], name: raw.trim(), sub: '' } : null; };
+  const local = async raw => {
+    const t = await cbnMista(), cisla = raw.replace(/\s/g, ''), q = norm(raw).replace(/-/g, ' ');
+    if (!t) return mestoZ(raw);
+    const zPsc = p => ({ ll: [p[2], p[3]], name: p[1], sub: `PSČ ${p[0].slice(0, 3)} ${p[0].slice(3)}`, odhad: !!p[4] });
+    if (/^\d+$/.test(cisla)) { if (cisla.length < 3 || cisla.length > 5) return null;
+      const p = t.psc.find(p => p[0] === cisla) || t.psc.find(p => p[0].startsWith(cisla.slice(0, 3))); return p ? zPsc(p) : null; }
+    const n = x => norm(x).replace(/-/g, ' '), zObce = m => ({ ll: [m[1], m[2]], name: m[0], sub: m[0] === 'Praha' ? '' : t.kraje[m[3]] });
+    const presne = t.mesta.filter(m => n(m[0]) === q);
+    // stejnojmenné obce: město, které má vlastní hlavní poštu (PSČ končí 01), jinak první
+    if (presne.length) return zObce(presne.find(m => t.psc.some(p => p[0].endsWith('01') && p[2] === m[1] && p[3] === m[2])) || presne[0]);
+    const posta = t.psc.find(p => n(p[1]) === q); if (posta) return { ...zPsc(posta), sub: '' };
+    const m = mestoZ(raw); if (m) { const c = t.mesta.find(x => n(x[0]).startsWith(q) && Math.abs(x[1] - m.ll[0]) < 0.05 && Math.abs(x[2] - m.ll[1]) < 0.05); return c ? zObce(c) : m; }
+    return q.length > 2 ? (c => c ? zObce(c) : null)(t.mesta.filter(m => n(m[0]).startsWith(q)).sort((a, b) => a[0].length - b[0].length)[0]) : null; };
   const TOKEN = GL === window.mapboxgl ? (window.CBN_MAPBOX_TOKEN || window.MAPBOX_TOKEN) : null;
   const placeFrom = f => { const p = f.properties, c = p.context || {}, reg = c.region?.name;
     if (p.feature_type === 'postcode') return { name: c.locality?.name && c.place?.name === 'Praha' ? `${c.place.name}, ${c.locality.name}` : (c.place?.name || p.name), sub: [`PSČ ${p.name}`, reg].filter(Boolean).join(' · ') };
@@ -649,13 +669,13 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   document.querySelectorAll('[data-map-find]').forEach(f => {
     f.addEventListener('submit', async e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (!v) return;
       if (out) out.textContent = 'Hledám…'; const hit = await geocode(v);
-      if (hit) locate(hit.ll, { name: hit.name, sub: hit.sub }); else if (out) out.textContent = 'Tohle místo neznáme. Zkuste PSČ, třeba 390 01, nebo vyberte kraj.'; });
+      if (hit) locate(hit.ll, { name: hit.name, sub: hit.sub, odhad: hit.odhad }); else if (out) out.textContent = 'Tohle místo neznáme. Zkuste PSČ, třeba 390 01, nebo vyberte kraj.'; });
     f.querySelector('[data-geo]')?.addEventListener('click', () => { if (out) out.textContent = 'Zjišťuji polohu…';
       navigator.geolocation?.getCurrentPosition(async p => locate([p.coords.latitude, p.coords.longitude], await reverse(p.coords.latitude, p.coords.longitude)), () => { if (out) out.textContent = 'Polohu se nepodařilo zjistit. Napište město nebo PSČ.'; }, { timeout: 8000 }); });
   });
 
   drawMarkers(); drawList();
-  const QS = new URLSearchParams(location.search); map.once('load', async () => { if (QS.get('q')) { const h = await geocode(QS.get('q')); if (h) locate(h.ll, { name: h.name, sub: h.sub }); } else if (QS.get('kraj')) pick(QS.get('kraj')); });
+  const QS = new URLSearchParams(location.search); map.once('load', async () => { if (QS.get('q')) { const h = await geocode(QS.get('q')); if (h) locate(h.ll, { name: h.name, sub: h.sub, odhad: h.odhad }); } else if (QS.get('kraj')) pick(QS.get('kraj')); });
   window.CBN_MAP = { pick, locate, clear, select, map, S, ALL, kmTxt, ordered, byDist, lib: GL === window.mapboxgl ? 'mapbox' : 'maplibre' };
   document.dispatchEvent(new Event('cbn:map'));
 };
@@ -666,6 +686,7 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
   const R = window.CBN_REGIONS; let items = [];
   if (el.dataset.region === 'all') items = R.flatMap(r => r.list.map(([n, a, lat, lon]) => ({ n, a, lat, lon })));
   else if (el.dataset.region) { const r = R.find(x => x.id === el.dataset.region); items = r.list.map(([n, a, lat, lon]) => ({ n, a, lat, lon })); }
+  if (el.getAttribute('aria-label') && !el.getAttribute('role')) el.setAttribute('role', 'region');
   const labels = el.dataset.labels !== 'off';
   if (el.dataset.poradna) { const hit = R.flatMap(x => x.list).find(x => x[4] === el.dataset.poradna); if (hit) { const [n, a, lat, lon] = hit; items = [{ n, a, lat, lon }]; } } // Webflow: data-poradna = slug poradny
   if (!items.length) return;
@@ -673,7 +694,7 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
   const map = new GL.Map({ container: el, style: STYLE, ...(one ? { center: [items[0].lon, items[0].lat], zoom: 15 } : { bounds: b, fitBoundsOptions: { padding: labels ? { top: 48, bottom: 48, left: 48, right: 180 } : 40 } }), cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, attributionControl: false, language: 'cs' });
   map.addControl(new GL.NavigationControl({ showCompass: false }), 'top-right'); CBN_ATTR(GL, map); CBN_TINT(map);
   const els = items.map(o => { const p = document.createElement(one ? 'div' : 'button'); if (!one) p.type = 'button';
-    p.className = 'map_pin' + (one ? ' is-active' : ''); p.setAttribute('aria-label', o.n); p.innerHTML = `<span class="map_pin_label${labels ? ' is-shown' : ''}">${o.n}</span>`;
+    p.className = 'map_pin' + (one ? ' is-active' : ''); if (one) p.setAttribute('role', 'img'); p.setAttribute('aria-label', o.n); p.innerHTML = `<span class="map_pin_label${labels ? ' is-shown' : ''}">${o.n}</span>`;
     if (!one) p.addEventListener('click', () => { els.forEach(x => x.classList.toggle('is-active', x === p)); document.dispatchEvent(new CustomEvent('cbn:pin', { detail: { name: o.n } })); });
     new GL.Marker({ element: p }).setLngLat([o.lon, o.lat]).addTo(map); return p; });
   document.addEventListener('cbn:pick', e => els.forEach((x, i) => x.classList.toggle('is-active', items[i].n === e.detail.name)));
