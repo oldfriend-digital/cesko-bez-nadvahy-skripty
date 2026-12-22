@@ -712,7 +712,8 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
   const maplibre = () => load('https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css', 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js').then(() => initAll(window.maplibregl, 'https://tiles.openfreemap.org/styles/positron'));
   // Webflow: veřejný token Mapboxu (omezený na doménu) se zapne v hlavičce webu: <script>window.CBN_MAPBOX_TOKEN='pk…'</script>. Bez něj MapLibre + OpenFreeMap.
   // Knihovna mapy (175 kB a půl vteřiny práce telefonu) se načte, až když je potřeba: při prvním posunu, dotyku nebo klávese,
-  // když je mapa ve výřezu, nebo když adresa nese hledání (?q=, ?kraj=). Hledání odeslané dřív, než je mapa hotová, se po načtení zopakuje.
+  // když je mapa skoro ve výřezu, nebo když adresa nese hledání (?q=, ?kraj=). Hledání odeslané dřív, než je mapa hotová, se po načtení zopakuje.
+  // Malá mapa (poradna, Děkujeme) čeká jen na výřez: bývá až dole a většina lidí k ní nedojede.
   const start = () => Promise.resolve(window.CBN_MAPBOX_TOKEN || null).then(t => {
     if (!t) return maplibre();
     return load('https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css', 'https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.js')
@@ -723,8 +724,8 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
   const EV = ['scroll', 'pointerdown', 'pointermove', 'touchstart', 'keydown', 'focusin'];
   const spust = () => { if (bezi) return bezi; EV.forEach(e => removeEventListener(e, spust, true)); io && io.disconnect();
     return (bezi = start().catch(() => {}).then(() => { hotovo = true; })); };
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) spust(); }) : null;
-  EV.forEach(e => addEventListener(e, spust, { capture: true, passive: true }));
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) spust(); }, { rootMargin: '600px 0px' }) : null;
+  if (document.querySelector('[data-map]:not([data-map="mini"])')) EV.forEach(e => addEventListener(e, spust, { capture: true, passive: true }));
   document.addEventListener('submit', e => { const f = e.target.closest('[data-map-find]'); if (hotovo || !f) return;
     e.preventDefault(); e.stopImmediatePropagation(); spust().then(() => f.requestSubmit()); }, true);
   document.addEventListener('click', e => { const g = e.target.closest('[data-map-find] [data-geo]'); if (hotovo || !g) return;
