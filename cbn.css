@@ -2409,6 +2409,16 @@ span.crew_place a:hover{color:#fff}
 }
 .is-band .poradna-tile{background:var(--neutral--ground-100)}
 .poradna-tile .poradna-tile_person{margin-block:8px 4px}
+.faq_cta-text p a{white-space:nowrap}
+.faq_cta-text p wbr{display:none}
+.page-wrapper .main-wrapper>.section_page-hero:has(+ .is-band){--pod:0px;position:relative;z-index:1;padding-bottom:var(--pod);background:linear-gradient(180deg,rgba(255,255,255,0) 35%,#fff calc(100% - var(--pod) - var(--panel-gutter)))}
+@media (min-width:992px){
+.page-wrapper .main-wrapper>.section_page-hero.is-form:has(+ .is-band){--pod:var(--_layout---overlap)}
+}
+.section_page-hero+section.is-band{margin-top:0}
+@media (max-width:767px){
+.why-strip_person.is-group{width:min(100% + 2 * var(--_layout---card-padding--horizontal),440px)}
+}
 
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
