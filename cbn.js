@@ -1180,6 +1180,7 @@ if (!ostra || KONFIG.ostre) {
   const textVic = vic ? vic.textContent : '';
   const rozbal = ano => { if (!panel || !vic) return; panel.hidden = !ano; vic.setAttribute('aria-expanded', String(ano)); vic.textContent = ano ? (vic.getAttribute('data-ulozit') || 'Uložit výběr') : textVic; };
   const vyska = () => { if (lista && lista.classList.contains('is-open')) document.documentElement.style.setProperty('--cookies-h', lista.offsetHeight + 'px'); };
+  // Na <html> nikdy třídu se slovem cookies: blokátory (Fanboy Annoyances: ##.cookies-open:not(body)) by schovaly celou stránku (23. 12.)
   const otevri = rucne => {
     if (!lista) return;
     const stav = cast('[data-cookies-stav]')[0];
@@ -1188,10 +1189,10 @@ if (!ostra || KONFIG.ostre) {
         stav.textContent = `Teď: ${co.length ? 'povoleno ' + co.join(' a\u00a0') : 'jen nezbytné'}, od\u00a0${d.getDate()}.\u00a0${d.getMonth() + 1}.\u00a0${d.getFullYear()}. Kód vaší volby: ${volba.id.slice(0, 8)}.`; } }
     prepinace.forEach(b => b.setAttribute('aria-checked', String(!!(volba && volba[b.dataset.cookiesKategorie]))));
     rozbal(!!rucne);
-    lista.hidden = false; lista.classList.add('is-open'); document.documentElement.classList.add('cookies-open'); vyska();
+    lista.hidden = false; lista.classList.add('is-open'); document.documentElement.dataset.lista = 'otevrena'; vyska();
     if (rucne) { predchozi = document.activeElement; lista.tabIndex = -1; lista.focus({ preventScroll: true }); }
   };
-  const zavri = () => { lista.classList.remove('is-open'); lista.hidden = true; document.documentElement.classList.remove('cookies-open'); document.documentElement.style.removeProperty('--cookies-h');
+  const zavri = () => { lista.classList.remove('is-open'); lista.hidden = true; delete document.documentElement.dataset.lista; document.documentElement.style.removeProperty('--cookies-h');
     if (predchozi && predchozi.focus) predchozi.focus({ preventScroll: true }); predchozi = null; };
   const zvol = v => {
     const driv = volba;

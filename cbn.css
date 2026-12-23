@@ -2511,7 +2511,7 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 .cookies_heading{font-size:1.125rem}
 .cookies_text{margin-top:6px;font-size:.9375rem}
 .cookies_actions{bottom:-20px;margin-bottom:-20px;padding:16px 0 8px}
-html.cookies-open .footer_component{padding-bottom:calc(var(--cookies-h,0px) + 24px)}
+html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-h,0px) + 24px)}
 }
 @media (max-width:479px){
 /* rozbalené nastavení na malém telefonu: bez loga, ať je vidět i Uložit výběr */
