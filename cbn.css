@@ -2370,6 +2370,9 @@ span.crew_place a:hover{color:#fff}
 .page-hero_figure.is-group[data-n="3"] img:nth-child(1){left:10%;height:86%}
 .page-hero_figure.is-group[data-n="3"] img:nth-child(2){left:36%;height:94%;z-index:1}
 .page-hero_figure.is-group[data-n="3"] img:nth-child(3){left:62%;height:86%}
+@media (min-width:992px){
+.section_page-hero.is-form:has(.is-group[data-n="3"]) .page-hero_more .check-list{max-width:23.5rem}
+}
 @media (max-width:1320px){
 .page-hero_figure.is-group[data-n="3"] img:nth-child(1){left:18%;height:78%}
 .page-hero_figure.is-group[data-n="3"] img:nth-child(2){left:41%;height:85%}
