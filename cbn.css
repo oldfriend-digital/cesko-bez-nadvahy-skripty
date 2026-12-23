@@ -1330,10 +1330,6 @@ section.section_about-hero:not(.is-band):not(.theme-dark){margin:var(--panel-gut
 @media (max-width:991px){
 .company{grid-template-columns:minmax(0,1fr)}
 }
-.sh.is-minor .heading-style-h2,.heading-style-h2.is-minor{font-size:var(--_typography---font-size--h2-minor);line-height:1.08}
-@media (max-width:767px){
-.sh.is-minor .heading-style-h2,.heading-style-h2.is-minor{font-weight:600;letter-spacing:-.02em;line-height:1.15}
-}
 .heading-style-h4{line-height:1.2}
 @media (max-width:991px){
 .hero-title_big{--fit-mode:wrap;--fit-max:var(--_typography---font-size--h1);--fit-min:var(--_typography---font-size--h1)}
@@ -1342,7 +1338,6 @@ section.section_about-hero:not(.is-band):not(.theme-dark){margin:var(--panel-gut
 .why-strip_item p,.faq_item .text-size-regular,.howto_step .text-size-regular,.about-how p,.about-story_text,.next_steps p{color:var(--_theme---text--body);font-size:var(--_typography---font-size--regular);line-height:1.5}
 .text-soft{color:var(--_theme---text--soft)}
 .sh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--_layout---grid-gap);row-gap:var(--_layout---spacing--medium);align-items:end;margin:0 0 var(--_layout---section-head--default)}
-.sh.is-minor{margin-bottom:var(--_layout---section-head--minor)}
 .sh_main{grid-column:1/9;display:flex;flex-direction:column;align-items:flex-start;gap:var(--_layout---spacing--small);min-width:0}
 .sh_main>*{margin:0}
 .sh_lead{max-width:34rem;font-size:var(--_typography---font-size--large);line-height:1.45;color:var(--_theme---text--muted);text-wrap:pretty}
@@ -2368,6 +2363,24 @@ span.crew_place a:hover{color:#fff}
 .why-strip:has(.why-strip_person.is-group){padding-right:calc(46% + var(--_layout---spacing--large))}
 .why-strip_person.is-group{width:50%}
 }
+.page-hero_figure.is-group{position:relative}
+.page-hero_figure.is-group img{position:absolute;bottom:0;left:50%;translate:-50% 0;height:100%;width:auto;margin:0}
+.page-hero_figure.is-group[data-n="2"] img:nth-child(1){left:30%;height:97%}
+.page-hero_figure.is-group[data-n="2"] img:nth-child(2){left:70%;z-index:1}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(1){left:10%;height:86%}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(2){left:36%;height:94%;z-index:1}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(3){left:62%;height:86%}
+@media (max-width:1320px){
+.page-hero_figure.is-group[data-n="3"] img:nth-child(1){left:18%;height:78%}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(2){left:41%;height:85%}
+.page-hero_figure.is-group[data-n="3"] img:nth-child(3){left:64%;height:78%}
+}
+.poradna-grid:has(.photo-slot) .poradna-tile_media{display:none}
+:is(.section_vyber,.section_dalsi.is-band) .poradna-grid:has(.photo-slot) .poradna-tile,:is(.section_vyber,.section_dalsi.is-band) .poradna-grid:has(.photo-slot) .poradna-tile:hover{padding-top:var(--_layout---spacing--small);border-top:1px solid var(--_theme---border--primary)}
+.section_dalsi:not(.is-band) .poradna-grid:has(.photo-slot) .poradna-tile{padding-top:var(--_layout---spacing--medium)}
+@media (max-width:991px){
+.company>.company_item+.company_item{margin-top:var(--_layout---spacing--large)}
+}
 
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -2456,14 +2469,8 @@ span.crew_place a:hover{color:#fff}
    „výška závisí na vlastním poměru stran“ přes všechny stránky prototypu. auto = po načtení platí skutečný poměr. */
 img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 .about-story_figure>img{aspect-ratio:auto 840/1050}
-/* Hlavička kraje a poradny: skuteční terapeuti (prototyp 21. 12., v8.css). Kraj = skupina 2–3 výřezů, skládá ji cms.js */
-.page-hero_figure.is-group{position:relative}
-.page-hero_figure.is-group img{position:absolute;bottom:0;left:50%;translate:-50% 0;height:100%;width:auto;margin:0}
-.page-hero_figure.is-group[data-n="2"] img:nth-child(1){left:30%;height:97%}
-.page-hero_figure.is-group[data-n="2"] img:nth-child(2){left:70%;z-index:1}
-.page-hero_figure.is-group[data-n="3"] img:nth-child(1){left:15%;height:91%}
-.page-hero_figure.is-group[data-n="3"] img:nth-child(2){left:42%;z-index:1}
-.page-hero_figure.is-group[data-n="3"] img:nth-child(3){left:72%;height:91%}
+/* Galerie poradny bez skutečných fotek se neukáže ani před během cms.js (ten pak sekci vyřadí a prohodí pásy za ní) */
+.section_fotky:not(:has([data-galerie] img[src]:not([src=""],.w-dyn-bind-empty))){display:none}
 /* Do běhu cms.js: obaly CMS listu v hlavičce nehrají roli v rozložení, obecná fotka se nestahuje, když je výřez,
    a na stránce kraje se neukáže dřív, než je jasné, že výřezy chybí. Zdrojové výřezy v dlaždicích jsou jen data. */
 [data-vyrez-list],[data-vyrez-list] .w-dyn-items,[data-vyrez-list] .w-dyn-item{display:contents}
