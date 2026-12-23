@@ -2399,6 +2399,14 @@ span.crew_place a:hover{color:#fff}
 @media (max-width:991px){
 .company>.company_item+.company_item{margin-top:var(--_layout---spacing--large)}
 }
+@media (max-width:767px){
+.footer_list:has(+.footer_region),.footer_list:last-child{margin-bottom:28px}
+.section_page-hero.is-form .page-hero_aside{margin-top:32px}
+}
+.section_pribehy>.padding-global>.container-large>.padding-section-large{padding-block:64px}
+@media (min-width:992px){
+.section_pribehy>.padding-global>.container-large>.padding-section-large{padding-block:96px}
+}
 
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
