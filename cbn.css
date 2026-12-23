@@ -1646,14 +1646,12 @@ a.crew_place:hover{color:var(--neutral--navy-900);text-decoration:underline;text
 .contact_place{font-size:var(--_typography---font-size--regular);line-height:1.4}
 .contact_place b{font-weight:600;color:var(--neutral--navy-900)}
 .contact_place .text-color-muted{color:var(--neutral--navy-600)}
-@media (min-width:768px),(max-width:359px){
 .contact_place b,.contact_place .text-color-muted{display:block}
-}
 .contact_row .contact_phone{min-height:44px;margin-block:-10px;gap:var(--_layout---spacing--xx-small);font-size:var(--_typography---font-size--regular);font-weight:600;color:var(--neutral--navy-900);transition:color 160ms cubic-bezier(.2,.7,.2,1)}
 .contact_row .contact_phone:hover{color:var(--_theme---text--accent)}
 .contact_row .contact_phone svg{width:18px;height:18px;color:var(--neutral--navy-900)}
 .contact_row .contact_go{justify-self:end;min-height:44px;margin-block:-10px;white-space:nowrap}
-@media (max-width:767px){
+@media (max-width:767px),(min-width:992px)and (max-width:1279px){
 .contact_row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"place place" "phone cta";row-gap:var(--_layout---spacing--tiny);min-height:48px}
 .contact_row .contact_place{grid-area:place}
 .contact_row .contact_phone{grid-area:phone;justify-self:start}
