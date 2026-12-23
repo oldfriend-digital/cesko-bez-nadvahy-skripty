@@ -2234,6 +2234,9 @@ body:not(.v15-b7) .voices_notes{margin-top:var(--_layout---spacing--large)}
 .k3j2_step::before{background:var(--neutral--navy-900)}
 .k3j_num .data_num{color:var(--neutral--navy-900)}
 .howto.k3j2_strip .howto_media:last-child img{object-position:85% 50%}
+.section_jak .k3j2_strip .howto_media:nth-child(1) img{object-position:28% 50%}
+.section_jak .k3j2_strip .howto_media:nth-child(2) img{object-position:26% 50%}
+.section_jak .k3j2_strip .howto_media:last-child img{object-position:46% 50%}
 @media (max-width:991px){
 .howto.k3j2_strip .howto_media{aspect-ratio:1/2}
 }
