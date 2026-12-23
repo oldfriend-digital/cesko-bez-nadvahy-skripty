@@ -1,4 +1,4 @@
-/* Česko bez nadváhy · globální CSS · build z repa oldfriend-digital/cesko-bez-nadvahy (webflow/zaklad.css, webflow/out/global.css, webflow/out/pseudo.css, webflow/oprava.css, webflow/cookies.css, text-wrap položek CMS) */
+/* Česko bez nadváhy · globální CSS · build z repa oldfriend-digital/cesko-bez-nadvahy (webflow/zaklad.css, webflow/out/global.css, webflow/out/pseudo.css, webflow/oprava.css, webflow/cookies.css, design/web-v8/pohyb.css, text-wrap položek CMS) */
 
 /* ---- webflow/zaklad.css ---- */
 /* ČBN · vyrovnání základního CSS Webflow (webflow.css) na stav prototypu (21. 12. 2026).
@@ -2564,6 +2564,33 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 }
 @media (prefers-reduced-motion:reduce){.cookies_component.is-open{animation:none}.cookies_switch,.cookies_switch::after{transition:none}}
 @media print{.cookies_component{display:none}}
+
+/* ---- design/web-v8/pohyb.css ---- */
+/* Česko bez nadváhy · pohyb (patří k pohyb.js, zadání v zadani-animace.md) */
+/* Úvod čeká schovaný jen tehdy, když skript v hlavičce přidal m-ceka (sám ji po 2,6 s sundá). Kdyby pohyb.js nedojel, po 2 s se ukáže sám. */
+/* Mobil: fotka stojí, nadpis se jen objeví a za ním zbytek. Čistě v CSS, na knihovny se nečeká. */
+@media (max-width:767px){
+  .m-ceka :is(.section_hero,.section_page-hero,.section_about-hero) :is(.hero_lead,.hero_finder,.hero-data,.page-hero_crumb,.page-hero_copy>:not(h1),.page-hero_more,.page-hero_aside,.page-hero_below,.sh_side){animation:m-objev .3s cubic-bezier(.165,.84,.44,1) .3s backwards}
+  .m-ceka :is(.section_hero,.section_page-hero,.section_about-hero) h1{animation:m-objev .8s cubic-bezier(.165,.84,.44,1) backwards}
+}
+@keyframes m-objev{from{opacity:0}}
+@media (min-width:768px){
+  .m-ceka :is(.hero_people,.page-hero_figure){animation:m-pojistka 2s step-end backwards}
+  .m-ceka :is(.section_hero,.section_page-hero,.section_about-hero) :is(h1,.hero_lead,.hero_finder,.hero-data,.page-hero_crumb,.page-hero_copy>:not(h1),.page-hero_more,.page-hero_aside,.page-hero_below,.sh_side){animation:m-pojistka 2s step-end backwards}
+}
+@keyframes m-pojistka{from{opacity:0}}
+/* Řádky nadpisu v masce: rezerva na háčky a spodní dotahy písmen (jen spodní okraj, sousední záporné okraje by se slily) */
+.m-radek-mask{padding:.18em .06em .22em;margin:0 -.06em -.4em;position:relative;top:-.18em}
+.m-radek{white-space:nowrap}
+.m-slovo{text-indent:0} /* odsazení uvozovky patří řádku, ne každému slovu */
+/* Obsah sekcí (v8.js .rv) a popisky na fotkách kroků: časy a křivka ze zadání, power3.out */
+:root{--m-ease:cubic-bezier(.165,.84,.44,1)}
+.rv.is-in{transition:opacity .8s var(--m-ease) calc(var(--i,0) * 60ms),translate .8s var(--m-ease) calc(var(--i,0) * 60ms)!important}
+.howto_card.chip-wait.chip-in{transition:opacity .8s var(--m-ease) var(--d),translate .8s var(--m-ease) var(--d),scale .8s var(--m-ease) var(--d)}
+.howto_card.chip-wait.chip-in .howto_bars i::after{transition:transform .8s var(--m-ease) calc(var(--d) + .3s + var(--j,0) * .12s)}
+.howto_card.chip-wait.chip-in :is(.howto_meals li,.howto_chip){transition:opacity .3s var(--m-ease) calc(var(--d) + .35s + var(--j,3) * .14s),translate .3s var(--m-ease) calc(var(--d) + .35s + var(--j,3) * .14s)}
+/* Mobil: nic se neposouvá, obsah se jen objeví */
+@media (max-width:767px){.rv{translate:none!important}.howto_card.chip-wait{translate:none;scale:1}.howto_card.chip-wait :is(.howto_meals li,.howto_chip){translate:none}.howto_card.chip-wait .howto_bars i::after{transform:none}}
 
 /* ---- text-wrap položek CMS ---- */
 /* třídy z <li> prototypu na položkách CMS */

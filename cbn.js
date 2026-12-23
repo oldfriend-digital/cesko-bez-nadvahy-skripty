@@ -1,4 +1,4 @@
-/* Česko bez nadváhy · skripty webu · build z repa oldfriend-digital/cesko-bez-nadvahy (obnova atributů, webflow/js/cms.js, pevné mezery (webflow/nbsp.py), vlna (CMS, právní text), webflow/js/map.js, design/web-v8/v8.js, webflow/js/cookies.js) */
+/* Česko bez nadváhy · skripty webu · build z repa oldfriend-digital/cesko-bez-nadvahy (obnova atributů, webflow/js/cms.js, pevné mezery (webflow/nbsp.py), vlna (CMS, právní text), webflow/js/map.js, design/web-v8/v8.js, webflow/js/pohyb-nacti.js, webflow/js/cookies.js) */
 
 // ---- obnova atributů ----
 {
@@ -746,6 +746,8 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
 {
 // Česko bez nadváhy · web v8 · chování stránek (mapa, motiv a hledání jsou v ../system/)
 const STILL = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// posun na místo na stránce: s plynulým posouváním přes pohyb.js (pod menu, 1,2 s), jinak prohlížeč
+const skoc = el => window.cbnSkoc ? window.cbnSkoc(el) : el ? el.scrollIntoView({ behavior: STILL ? 'auto' : 'smooth' }) : window.scrollTo({ top: 0, behavior: STILL ? 'auto' : 'smooth' });
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const PORADNY = window.CBN_PORADNY || [];
@@ -799,7 +801,7 @@ const byName = n => PORADNY.find(p => p.name === n);
 
 // Hledání z úvodu: posunout k mapě
 $$('form[data-scroll]').forEach(f => {
-  const go = () => $('#poradny').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth' });
+  const go = () => skoc($('#poradny'));
   f.addEventListener('submit', e => { e.preventDefault(); const q = $('#q-find'); if (q) q.value = $('input', f).value; go(); });
   const geo = $('[data-geo]', f); if (geo) geo.addEventListener('click', go);
 });
@@ -861,7 +863,7 @@ const formPhone = (form, p) => {
     $('[data-fixed-input]', form).value = p.name;
     formPhone(form, p);
     s1.hidden = true; s2.hidden = false; mark(name);
-    if (scroll) $('#formular').scrollIntoView({ behavior: STILL ? 'auto' : 'smooth' });
+    if (scroll) skoc($('#formular'));
     setTimeout(() => { const j = $('#f-jmeno'); if (j) j.focus({ preventScroll: true }); }, scroll && !STILL ? 600 : 0);
   };
   $$('[data-place]', form).forEach(b => b.addEventListener('click', () => pick(b.dataset.place, false)));
@@ -873,7 +875,7 @@ const formPhone = (form, p) => {
 (() => {
   const rows = $$('.pick_grid [data-pick]'); if (!rows.length) return;
   const hero = $('.section_page-hero');
-  const step = n => { $$('[data-step]').forEach(el => { el.hidden = el.dataset.step !== String(n); }); hero.classList.toggle('is-form', n === 2); hero.classList.toggle('is-simple', n !== 2); window.scrollTo({ top: 0, behavior: STILL ? 'auto' : 'smooth' }); };
+  const step = n => { $$('[data-step]').forEach(el => { el.hidden = el.dataset.step !== String(n); }); hero.classList.toggle('is-form', n === 2); hero.classList.toggle('is-simple', n !== 2); skoc(0); };
   const choose = name => {
     const p = byName(name);
     $('[data-step-name]').textContent = p.name + ', ' + p.place;
@@ -1021,7 +1023,7 @@ const formPhone = (form, p) => {
   let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 80); });
 })();
 
-// v15 (spec 4.20, 6.15): odkrytí obsahu sekcí jednou, opacity 0 → 1 a posun 16 px → 0 za 500 ms, v řadě (kroky, Příběhy,
+// v15 (spec 4.20, 6.15): odkrytí obsahu sekcí jednou, opacity 0 → 1 a posun 16 px → 0 za 800 ms (časy v pohyb.css, na mobilu bez posunu), v řadě (kroky, Příběhy,
 // dotazy, dlaždice, tým, galerie) zpoždění 60 ms mezi položkami. Bez parallaxu. Co je při načtení v okně (první obrazovka),
 // je vidět hned. Při prefers-reduced-motion se nic neschovává. Automatizovaný prohlížeč (navigator.webdriver: snímky shoot.js,
 // testy šířek) dostane rovnou konečný stav, jinak by snímek celé stránky zachytil obsah v půlce odkrytí.
@@ -1029,7 +1031,7 @@ const formPhone = (form, p) => {
   if (STILL || navigator.webdriver || !('IntersectionObserver' in window)) return;
   const ONE = '.sh,.why-strip,.map_component,.voices_big,.voices_notes,.voices_answer,.price,.founder_photo,.founder_note,.faq_cta,.zaver_panel,.where_text,.where_map,.thera_main,.thera_photo,.about-story,.about-aim,.about-cta,.contact_main,.company_item,.pick_grid';
   const ROW = '.howto_step,.band .story_item,.faq_item,.poradna-tile,.crew_pair,.gallery_item,.about-how>li';
-  const all = $$('main section').filter(s => !s.matches('.section_hero,.section_page-hero')).flatMap(s => $$(ONE + ',' + ROW, s));
+  const all = $$('main section').filter(s => !s.matches('.section_hero,.section_page-hero')).flatMap(s => $$(ONE + ',' + ROW, s)).filter(el => !el.matches('.m-on')); // m-on: o ten prvek se stará pohyb.js
   const set = new Set(all), h = innerHeight;
   const els = all.filter(el => { for (let p = el.parentElement; p; p = p.parentElement) if (set.has(p)) return false; return el.getBoundingClientRect().top > h; });
   const done = el => { el.classList.remove('rv', 'is-in'); el.style.removeProperty('--i'); };
@@ -1037,7 +1039,7 @@ const formPhone = (form, p) => {
     if (!e.isIntersecting) return; const el = e.target; io.unobserve(el); el.classList.add('is-in');
     const i = +el.style.getPropertyValue('--i') || 0; let t = 0;
     const end = ev => { if (ev && (ev.target !== el || ev.propertyName !== 'opacity')) return; clearTimeout(t); el.removeEventListener('transitionend', end); done(el); };
-    el.addEventListener('transitionend', end); t = setTimeout(end, 700 + i * 60);
+    el.addEventListener('transitionend', end); t = setTimeout(end, 1000 + i * 60);
   }), { rootMargin: '0px 0px -8% 0px' });
   els.forEach(el => {
     if (el.matches(ROW)) { const sib = [...el.parentElement.children].filter(x => x.matches(ROW)); el.style.setProperty('--i', Math.min(sib.indexOf(el), 7)); }
@@ -1112,6 +1114,20 @@ const formPhone = (form, p) => {
     document.body.classList.toggle('footer-reveal', f.offsetHeight + 24 < innerHeight);
   };
   fit(); addEventListener('resize', fit); addEventListener('load', fit);
+})();
+}
+
+// ---- webflow/js/pohyb-nacti.js ----
+{
+// Knihovny pohybu (cbn-pohyb.js: GSAP, ScrollTrigger, SplitText, Lenis, pohyb.js) až po skriptech webu, ať nezdrží první vykreslení.
+// Počítač a tablet hned (v hlavičce webu je přednačtení), mobil až po načtení stránky: tam jsou potřeba jen pro skok na místo na stránce.
+(() => {
+  if (navigator.webdriver || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const zdroj = [...document.scripts].map(s => s.src).find(s => /\/cbn(\.min)?\.js(\?|$)/.test(s)); if (!zdroj) return;
+  const nacti = () => { const s = document.createElement('script'); s.src = zdroj.replace(/\/cbn(\.min)?\.js/, '/cbn-pohyb$1.js'); document.head.append(s); };
+  if (matchMedia('(min-width:768px)').matches) nacti();
+  else if (document.readyState === 'complete') setTimeout(nacti, 1000);
+  else addEventListener('load', () => setTimeout(nacti, 1000), { once: true });
 })();
 }
 

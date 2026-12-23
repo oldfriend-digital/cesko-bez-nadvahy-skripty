@@ -5,6 +5,7 @@ Jen build: zdroj je v soukromém repu `oldfriend-digital/cesko-bez-nadvahy` (`we
 
 - `cbn.css`: globální CSS (doplňuje nativní třídy Webflow)
 - `cbn.js`: skládání dat z CMS, mapa poraden, chování stránek a formulářů
+- `cbn-pohyb.js`: knihovny pohybu (GSAP, ScrollTrigger, SplitText, Lenis) a animace stránek, načítá je `cbn.js`
 
 Vydání: `python3 webflow/build-skripty.py <tahle složka>` v repu ČBN, commit, tag `vX.Y.Z`, ve Webflow přepnout verzi.
 
