@@ -57,7 +57,38 @@
   const pod = el => el.getBoundingClientRect().top > innerHeight; // co je při načtení v okně, zůstane vidět
   const hraje = new Set(); // rozjeté časové osy (kvůli tisku)
   const osa = opt => { const tl = gsap.timeline({ defaults: { ease: EASE, duration: VELKY }, ...opt }); hraje.add(tl); return tl; };
-  const radky = h => new SplitText(h, { type: 'lines', mask: 'lines', linesClass: 'm-radek' });
+  // Nadpis po řádcích. Rozdělený text musí stát přesně tam, kde nerozdělený, jinak by na konci animace poskočil:
+  // dělí se kopie (původní prvky se pak vrátí nedotčené), řádky se podrží tak, jak se zalomily, a dorovnají se na desetinu pixelu.
+  // Když to nevyjde, vrátí null a nadpis se jen objeví.
+  const pismena = h => { const o = [], t = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), r = document.createRange(); let n;
+    while ((n = t.nextNode())) for (let i = 0; i < n.data.length; i++) if (/\S/.test(n.data[i])) { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); o.push({ n, i, x: b.left, y: b.top, v: b.height }); }
+    return o; };
+  // kopie řádků tak, jak se zalomily: každý ve vlastním bloku, i s obaly (barva druhé části nadpisu)
+  const poRadcich = (h, pis) => { const bloky = []; let od = 0;
+    for (let k = 1; k <= pis.length; k++) { if (k < pis.length && !(pis[k].y - pis[k - 1].y > pis[k].v / 3 && pis[k].x < pis[k - 1].x)) continue;
+      const r = document.createRange(), z = pis[k - 1]; r.setStart(pis[od].n, pis[od].i); r.setEnd(z.n, z.i + 1);
+      let obsah = r.cloneContents(), e = r.commonAncestorContainer; if (e.nodeType !== 1) e = e.parentElement;
+      for (; e !== h; e = e.parentElement) { const o = e.cloneNode(false); o.append(obsah); obsah = o; }
+      const b = document.createElement('div'); b.append(obsah); bloky.push(b); od = k; }
+    return bloky; };
+  const radky = h => {
+    const puvodni = [...h.childNodes], styl = h.getAttribute('style'), pred = pismena(h);
+    const zpet = () => { h.replaceChildren(...puvodni); styl === null ? h.removeAttribute('style') : h.setAttribute('style', styl); ['aria-label', 'aria-hidden'].forEach(a => { if (!mel[a]) h.removeAttribute(a); }); };
+    const mel = { 'aria-label': h.hasAttribute('aria-label'), 'aria-hidden': h.hasAttribute('aria-hidden') };
+    h.style.height = h.getBoundingClientRect().height + 'px';
+    const kopie = puvodni.map(n => n.cloneNode(true)), bloky = poRadcich(h, pred); // podruhé: řádky podržené v blocích
+    for (const obsah of [kopie, bloky]) {
+      h.replaceChildren(...obsah); if (obsah === bloky) h.style.whiteSpace = 'nowrap';
+      const s = new SplitText(h, { type: 'lines', mask: 'lines', linesClass: 'm-radek' });
+      let i = 0; const po = pismena(h);
+      if (po.length === pred.length) {
+        s.lines.forEach((l, k) => { if (!po[i]) return; const d = po[i].y - pred[i].y; if (Math.abs(d) > .1) s.masks[k].style.top = `calc(-.18em - ${d}px)`; i += l.textContent.replace(/\s/g, '').length; });
+        if (!pismena(h).some((b, k) => Math.abs(b.x - pred[k].x) > 1 || Math.abs(b.y - pred[k].y) > 1)) return { lines: s.lines, revert: () => { s.revert(); zpet(); } };
+      }
+      s.revert(); // jinak by další dělení nejdřív vrátilo tohle
+    }
+    zpet(); return null;
+  };
 
   // Plynulé posouvání. Dotyk zůstává systémový (syncTouch false).
   if (Lenis) {
@@ -96,7 +127,7 @@
       let s;
       const tl = osa({ onComplete: () => { if (s) s.revert(); gsap.set([h, ...foto, ...zbytek].filter(Boolean), { clearProps: 'opacity,transform' }); hraje.delete(tl); } });
       if (foto.length) tl.fromTo(foto, { opacity: 0 }, { opacity: 1 }, 0);
-      if (h) { s = radky(h); tl.from(s.lines, { yPercent: 115, stagger: .1 }, foto.length ? .2 : 0); }
+      if (h) { s = radky(h); const kdy = foto.length ? .2 : 0; if (s) tl.from(s.lines, { yPercent: 115, stagger: .1 }, kdy); else tl.fromTo(h, { opacity: 0 }, { opacity: 1 }, kdy); }
       if (zbytek.length) tl.fromTo(zbytek, { opacity: 0 }, { opacity: 1, duration: MALY, stagger: .08 }, .6);
       root.classList.remove('m-ceka');
     };
@@ -114,8 +145,8 @@
       const h = $('h2', sh), zbytek = $$('.sh_label,.sh_lead,.sh_side', sh), vse = [h, ...zbytek];
       beru(sh); gsap.set(vse, { opacity: 0 });
       ScrollTrigger.create({ trigger: sh, start: 'top 88%', once: true, onEnter: () => {
-        const s = radky(h), tl = osa({ onComplete: () => { s.revert(); gsap.set(vse, { clearProps: 'opacity' }); hraje.delete(tl); } });
-        tl.set(h, { opacity: 1 }, 0).from(s.lines, { yPercent: 115, stagger: .1 }, 0);
+        const s = radky(h), tl = osa({ onComplete: () => { if (s) s.revert(); gsap.set(vse, { clearProps: 'opacity' }); hraje.delete(tl); } });
+        if (s) tl.set(h, { opacity: 1 }, 0).from(s.lines, { yPercent: 115, stagger: .1 }, 0); else tl.to(h, { opacity: 1 }, 0);
         if (zbytek.length) tl.to(zbytek, { opacity: 1, duration: MALY, stagger: .08 }, .2);
       } });
     });
@@ -123,7 +154,9 @@
     $$('.voices_big').filter(q => pod(q) && $('p', q)).forEach(q => {
       beru(q); gsap.set(q, { opacity: 0 });
       ScrollTrigger.create({ trigger: q, start: 'top 85%', once: true, onEnter: () => {
-        const s = new SplitText($('p', q), { type: 'lines,words', linesClass: 'm-radek', wordsClass: 'm-slovo' });
+        const p = $('p', q), pred = pismena(p), s = new SplitText(p, { type: 'lines,words', linesClass: 'm-radek', wordsClass: 'm-slovo' });
+        // rozdělením se ztratí vyrovnání mezi znaky (tečka a uvozovka), slova se vrátí na původní místo
+        let i = 0; s.words.forEach(w => { const z = pismena(w), d = z.length && pred[i] ? pred[i].x - z[0].x : 0; if (Math.abs(d) > .1) w.style.marginLeft = d + 'px'; i += z.length; });
         const tl = osa({ onComplete: () => { s.revert(); gsap.set(q, { clearProps: 'opacity' }); hraje.delete(tl); } });
         tl.set(q, { opacity: 1 }, 0).from(s.words, { opacity: 0, y: 16, stagger: .04 }, 0);
       } });

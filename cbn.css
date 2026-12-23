@@ -2582,7 +2582,7 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 /* Řádky nadpisu v masce: rezerva na háčky a spodní dotahy písmen (jen spodní okraj, sousední záporné okraje by se slily) */
 .m-radek-mask{padding:.18em .06em .22em;margin:0 -.06em -.4em;position:relative;top:-.18em}
 .m-radek{white-space:nowrap}
-.m-slovo{text-indent:0} /* odsazení uvozovky patří řádku, ne každému slovu */
+.m-slovo,.voices_big .m-radek:not(:first-child){text-indent:0} /* odsazení uvozovky patří jen prvnímu řádku */
 /* Obsah sekcí (v8.js .rv) a popisky na fotkách kroků: časy a křivka ze zadání, power3.out */
 :root{--m-ease:cubic-bezier(.165,.84,.44,1)}
 .rv.is-in{transition:opacity .8s var(--m-ease) calc(var(--i,0) * 60ms),translate .8s var(--m-ease) calc(var(--i,0) * 60ms)!important}
