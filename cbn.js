@@ -39,6 +39,11 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     });
   }
   const inRegion = rid => cards.filter(c => c.dataset.oblast === rid);
+  // Praha podle čísla obvodu (Praha 1, 4, 6 …), ostatní kraje v pořadí z CMS
+  const podleObvodu = (list, misto) => {
+    const cislo = x => (/^\s*Praha (\d+)/.exec(misto(x) || '') || [])[1];
+    return list.every(cislo) ? [...list].sort((a, b) => cislo(a) - cislo(b)) : list;
+  };
   const addr = c => [(c.querySelector('.mega_card-text small') || {}).textContent, c.dataset.obec].filter(Boolean).map(x => x.trim()).join(', ');
 
   // Data pro mapu a formuláře (dřív poradny.js a začátek map.js): kraje z řádků megamenu, poradny z karet poolu.
@@ -111,8 +116,8 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     const r = ul && window.CBN_REGIONS.find(x => x.id === ul.dataset.pane);
     if (t && r && !t.textContent.trim()) t.textContent = r.name;
   });
-  // Patička: odkazy na poradny pod kraj (text = Popisek v patičce, jinak Místo)
-  $$('.footer_list[data-pane]').forEach(ul => inRegion(ul.dataset.pane).forEach(c => {
+  // Patička: odkazy na poradny pod kraj (text = Popisek v patičce, jinak Místo), Praha podle čísla obvodu
+  $$('.footer_list[data-pane]').forEach(ul => podleObvodu(inRegion(ul.dataset.pane), c => (c.querySelector('.mega_card-text b') || {}).textContent).forEach(c => {
     const li = document.createElement('li'), a = document.createElement('a');
     a.href = c.getAttribute('href');
     a.textContent = c.dataset.label || (c.querySelector('.mega_card-text b') || c).textContent.trim();
@@ -209,6 +214,8 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
   $$('[data-ulice]').forEach(s => { if (!s.textContent.trim()) { const c = s.nextElementSibling; if (c && c.hasAttribute('data-ulice-carka')) c.remove(); s.remove(); } });
   $$('[data-fakt]').forEach(row => { const dd = row.querySelector('dd'); if (dd && !dd.textContent.trim()) row.remove(); });
   $$('.where_facts').forEach(dl => { if (!dl.querySelector('div')) dl.remove(); });
+  // Pomlčka v řádku MHD nezůstane sama na konci řádku (prototyp: pevná mezera před pomlčkou)
+  $$('[data-mhd-radek] [data-mhd]').forEach(m => { m.textContent = m.textContent.replace(/\s+–\s+/g, '\u00a0– '); });
   $$('[data-mhd-radek]').forEach(p => { const m = p.querySelector('[data-mhd]'); if (m && !m.textContent.trim()) p.remove(); });
   $$('a[data-mail]').forEach(a => { if (!a.textContent.trim()) a.remove(); });
   $$('a[data-navigovat]').forEach(a => {
@@ -300,10 +307,8 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     fig.classList.add('is-group'); fig.dataset.n = top.length;
   });
   $$('img[data-vyrez]').forEach(i => i.remove());
-  // Praha: dlaždice i výběr ve formuláři (skládá se z nich níž) podle čísla obvodu (Praha 1, 4, 6 …), ostatní kraje podle pořadí v CMS
-  const dlazdice = $$('.section_vyber .poradna-tile'), obvod = t => (/^Praha (\d+)/.exec(((t.querySelector('p') || {}).textContent || '').trim()) || [])[1];
-  if (dlazdice.length > 1 && dlazdice.every(obvod))
-    dlazdice.sort((a, b) => obvod(a) - obvod(b)).forEach(t => t.parentNode.appendChild(t));
+  // Dlaždice i výběr ve formuláři (skládá se z nich níž) ve stejném pořadí
+  podleObvodu($$('.section_vyber .poradna-tile'), t => (t.querySelector('p') || {}).textContent).forEach(t => t.parentNode.appendChild(t));
   // Počet poraden v kraji a tvar slova („1 poradna“, „3 poradny“, „5 poraden“)
   const vKraji = $$('.section_vyber .poradna-tile').length;
   $$('[data-count="kraj"]').forEach(el => { el.textContent = vKraji; });
