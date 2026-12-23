@@ -536,7 +536,9 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   const HREF = root.dataset.href || '#';
   const emit = () => document.dispatchEvent(new CustomEvent('cbn:state', { detail: S }));
   const STILL = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const R = window.CBN_REGIONS, ALL = [];
+  // Jen oblasti, které mají na mapě aspoň jednu poradnu: nová oblast z panelu bez polohy by jinak shodila celou mapu (střed NaN).
+  // Přiblížení vždy podle poraden (fitBounds, nejvýš 12); „Mapa: střed“ a „Mapa: přiblížení“ z CMS mapa nepoužívá.
+  const R = window.CBN_REGIONS.filter(r => r.list.length), ALL = [];
   R.forEach(r => { r.items = r.list.map(([n, a, lat, lon]) => { const o = { n, a, lat, lon, r }; ALL.push(o); return o; });
     r.c = [r.items.reduce((s, o) => s + o.lon, 0) / r.items.length, r.items.reduce((s, o) => s + o.lat, 0) / r.items.length]; });
   const word = n => n === 1 ? 'poradna' : n < 5 ? 'poradny' : 'poraden';
