@@ -2417,7 +2417,7 @@ span.crew_place a:hover{color:#fff}
 }
 .section_page-hero+section.is-band{margin-top:0}
 @media (max-width:767px){
-.why-strip_person.is-group{width:min(100% + 2 * var(--_layout---card-padding--horizontal),440px)}
+.why-strip_person.is-group{width:min(100% + 2 * var(--_layout---card-padding--horizontal),440px);margin-left:max(-1 * var(--_layout---card-padding--horizontal),100% + var(--_layout---card-padding--horizontal) - 440px)}
 }
 
 /* ---- webflow/out/pseudo.css ---- */
