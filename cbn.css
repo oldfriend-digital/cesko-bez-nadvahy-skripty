@@ -733,7 +733,6 @@ select.form_input{appearance:none;padding-right:48px;background:#fff url("data:i
 .footer_company{grid-column:11/13}
 .footer_cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--_layout---spacing--medium);font-size:var(--_typography---font-size--regular)}
 .footer_region:first-child{margin-top:0}
-.footer_credit{margin-top:8px;font-size:.75rem;color:#7f8ab0}
 @media (max-width:991px){
 .footer_brand,.footer_poradny,.footer_company{grid-column:1/-1}
 }
@@ -2406,6 +2405,17 @@ span.crew_place a:hover{color:#fff}
 .section_pribehy>.padding-global>.container-large>.padding-section-large{padding-block:64px}
 @media (min-width:992px){
 .section_pribehy>.padding-global>.container-large>.padding-section-large{padding-block:96px}
+}
+.footer_brand .navbar_logo img{filter:brightness(0) invert(1)}
+@media (max-width:991px){
+.howto.k3j2_strip:not(.is-4){grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)}
+.howto.k3j2_strip:not(.is-4) .howto_media{aspect-ratio:2/5}
+.howto.k3j2_strip:not(.is-4) .howto_media:nth-child(2){aspect-ratio:17/25}
+.section_jak .k3j2_strip .howto_media:nth-child(2) img{object-position:52% 50%}
+}
+@media (min-width:992px)and (max-width:1279px){
+.footer_poradny{grid-column:4/10}
+.footer_company{grid-column:10/13}
 }
 
 /* ---- webflow/out/pseudo.css ---- */
