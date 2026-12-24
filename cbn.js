@@ -39,6 +39,11 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     });
   }
   const inRegion = rid => cards.filter(c => c.dataset.oblast === rid);
+  // Praha podle čísla obvodu (Praha 1, 4, 6 …), ostatní kraje v pořadí z CMS
+  const podleObvodu = (list, misto) => {
+    const cislo = x => (/^\s*Praha (\d+)/.exec(misto(x) || '') || [])[1];
+    return list.every(cislo) ? [...list].sort((a, b) => cislo(a) - cislo(b)) : list;
+  };
   const addr = c => [(c.querySelector('.mega_card-text small') || {}).textContent, c.dataset.obec].filter(Boolean).map(x => x.trim()).join(', ');
 
   // Data pro mapu a formuláře (dřív poradny.js a začátek map.js): kraje z řádků megamenu, poradny z karet poolu.
@@ -111,8 +116,8 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     const r = ul && window.CBN_REGIONS.find(x => x.id === ul.dataset.pane);
     if (t && r && !t.textContent.trim()) t.textContent = r.name;
   });
-  // Patička: odkazy na poradny pod kraj (text = Popisek v patičce, jinak Místo)
-  $$('.footer_list[data-pane]').forEach(ul => inRegion(ul.dataset.pane).forEach(c => {
+  // Patička: odkazy na poradny pod kraj (text = Popisek v patičce, jinak Místo), Praha podle čísla obvodu
+  $$('.footer_list[data-pane]').forEach(ul => podleObvodu(inRegion(ul.dataset.pane), c => (c.querySelector('.mega_card-text b') || {}).textContent).forEach(c => {
     const li = document.createElement('li'), a = document.createElement('a');
     a.href = c.getAttribute('href');
     a.textContent = c.dataset.label || (c.querySelector('.mega_card-text b') || c).textContent.trim();
@@ -209,6 +214,8 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
   $$('[data-ulice]').forEach(s => { if (!s.textContent.trim()) { const c = s.nextElementSibling; if (c && c.hasAttribute('data-ulice-carka')) c.remove(); s.remove(); } });
   $$('[data-fakt]').forEach(row => { const dd = row.querySelector('dd'); if (dd && !dd.textContent.trim()) row.remove(); });
   $$('.where_facts').forEach(dl => { if (!dl.querySelector('div')) dl.remove(); });
+  // Pomlčka v řádku MHD nezůstane sama na konci řádku (prototyp: pevná mezera před pomlčkou)
+  $$('[data-mhd-radek] [data-mhd]').forEach(m => { m.textContent = m.textContent.replace(/\s+–\s+/g, '\u00a0– '); });
   $$('[data-mhd-radek]').forEach(p => { const m = p.querySelector('[data-mhd]'); if (m && !m.textContent.trim()) p.remove(); });
   $$('a[data-mail]').forEach(a => { if (!a.textContent.trim()) a.remove(); });
   $$('a[data-navigovat]').forEach(a => {
@@ -300,10 +307,8 @@ document.querySelectorAll('[data-required]').forEach(el => { el.required = true;
     fig.classList.add('is-group'); fig.dataset.n = top.length;
   });
   $$('img[data-vyrez]').forEach(i => i.remove());
-  // Praha: dlaždice i výběr ve formuláři (skládá se z nich níž) podle čísla obvodu (Praha 1, 4, 6 …), ostatní kraje podle pořadí v CMS
-  const dlazdice = $$('.section_vyber .poradna-tile'), obvod = t => (/^Praha (\d+)/.exec(((t.querySelector('p') || {}).textContent || '').trim()) || [])[1];
-  if (dlazdice.length > 1 && dlazdice.every(obvod))
-    dlazdice.sort((a, b) => obvod(a) - obvod(b)).forEach(t => t.parentNode.appendChild(t));
+  // Dlaždice i výběr ve formuláři (skládá se z nich níž) ve stejném pořadí
+  podleObvodu($$('.section_vyber .poradna-tile'), t => (t.querySelector('p') || {}).textContent).forEach(t => t.parentNode.appendChild(t));
   // Počet poraden v kraji a tvar slova („1 poradna“, „3 poradny“, „5 poraden“)
   const vKraji = $$('.section_vyber .poradna-tile').length;
   $$('[data-count="kraj"]').forEach(el => { el.textContent = vKraji; });
@@ -967,7 +972,8 @@ const formPhone = (form, p) => {
   const set = open => { bar.classList.toggle('is-open', open); btn.setAttribute('aria-expanded', String(open)); text.textContent = open ? 'Zavřít' : 'Menu'; btn.setAttribute('aria-label', text.textContent); };
   btn.setAttribute('aria-label', 'Menu');
   btn.addEventListener('click', () => set(!bar.classList.contains('is-open')));
-  $$('#menu a', bar).forEach(a => a.addEventListener('click', () => set(false)));
+  // odkaz menu zavře; klepnutí, které jen rozbalí kraj (megamenu, preventDefault), ho nechá otevřené
+  $('#menu', bar).addEventListener('click', e => { if (!e.defaultPrevented && e.target.closest('a')) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); btn.focus(); } });
 })();
 
@@ -981,21 +987,36 @@ const formPhone = (form, p) => {
   set(); window.addEventListener('resize', set);
 })();
 
-// Megamenu Poradny (směr A): najetí/fokus na kraj ukáže jeho poradny, klik otevře stránku kraje; na mobilu první klepnutí rozbalí
+// Megamenu Poradny (směr A): najetí/fokus na kraj ukáže jeho poradny, klik otevře stránku kraje; prstem (mobil i tablet) první klepnutí rozbalí
 (() => {
   const btn = $('.navbar_mega-toggle'), panel = $('#mega'); if (!btn || !panel) return;
   const item = btn.parentElement, HOVER = matchMedia('(hover:hover) and (min-width:768px)'), MOBILE = matchMedia('(max-width:767px)');
   const rows = $$('.mega_row', panel), panes = $$('.mega_pane', panel);
-  let t = 0, r = 0;
-  const set = open => { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); item.classList.toggle('is-open', open); };
+  let t = 0, r = 0, najetim = false, stopa = [];
+  const set = open => { najetim = false; panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); item.classList.toggle('is-open', open); };
   const activate = rid => { rows.forEach(x => { const on = x.dataset.rid === rid; x.classList.toggle('is-active', on); x.setAttribute('aria-expanded', String(on)); }); panes.forEach(p => { p.hidden = p.dataset.pane !== rid; }); };
-  btn.addEventListener('click', () => set(panel.hidden));
-  item.addEventListener('mouseenter', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => set(true), 120); });
+  // Menu otevřené najetím první kliknutí na Poradny nezavře (otevřelo se samo těsně předtím), zavře ho až další
+  btn.addEventListener('click', () => { clearTimeout(t); if (najetim) { najetim = false; return; } set(panel.hidden); });
+  item.addEventListener('mouseenter', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => { if (panel.hidden) { set(true); najetim = true; } }, 120); });
   item.addEventListener('mouseleave', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => set(false), 260); });
+  // Cesta myší šikmo ke kartám vede přes další kraje: dokud kurzor míří k panelu poraden, kraj se nepřepíná
+  panel.addEventListener('mousemove', e => { stopa = [...stopa.slice(-5), { x: e.clientX, y: e.clientY }]; });
+  const kPanelu = e => {
+    const p = panes.find(x => !x.hidden), bod = stopa[0]; if (!p || !bod) return false;
+    const b = p.getBoundingClientRect(), dx = e.clientX - bod.x, dy = e.clientY - bod.y; if (dx <= 0) return false;
+    const y = e.clientY + dy / dx * (b.left - e.clientX); // kde dráha protne levou hranu panelu
+    return y >= b.top - 40 && y <= b.bottom + 40;
+  };
+  panes.forEach(p => p.addEventListener('mouseenter', () => clearTimeout(r)));
   rows.forEach(row => {
-    row.addEventListener('mouseenter', () => { if (!HOVER.matches) return; clearTimeout(r); r = setTimeout(() => activate(row.dataset.rid), 70); });
+    let prstem = false, byl = false; // stav před dotykem: fokus kraj vybere dřív, než přijde click
+    row.addEventListener('pointerdown', e => { prstem = e.pointerType !== 'mouse'; byl = row.classList.contains('is-active'); });
+    row.addEventListener('mouseenter', e => { if (!HOVER.matches) return; clearTimeout(r); r = setTimeout(() => activate(row.dataset.rid), kPanelu(e) ? 350 : 70); });
     row.addEventListener('focus', () => { if (!MOBILE.matches) activate(row.dataset.rid); });
-    row.addEventListener('click', e => { if (MOBILE.matches && !row.classList.contains('is-active')) { e.preventDefault(); activate(row.dataset.rid); } });
+    row.addEventListener('click', e => {
+      const dotyk = prstem && e.detail > 0, rozbaleny = dotyk ? byl : row.classList.contains('is-active'); prstem = false;
+      if ((dotyk || MOBILE.matches) && !rozbaleny) { e.preventDefault(); clearTimeout(r); activate(row.dataset.rid); }
+    });
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus(); } });
   document.addEventListener('click', e => { if (!panel.hidden && !item.contains(e.target)) set(false); });

@@ -2515,11 +2515,31 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 .page-hero_figure:has([data-vyrez-list] img[src]:not([src=""],.w-dyn-bind-empty)) [data-zastupny],
 .page-hero_figure[data-crew] [data-zastupny],img[data-vyrez],[data-vyrez-list] img.w-dyn-bind-empty{display:none}
 /* Megamenu při růstu sítě (zkouška 14 krajů a 60 poraden 22. 12.): panel sahá přes všechny kraje (v prototypu pevně 7 řádků)
-   a vysoká nabídka se posouvá uvnitř, aby nekončila pod okrajem obrazovky. Se šesti kraji beze změny. */
-@media screen and (min-width:992px){
+   a vysoká nabídka se posouvá uvnitř, aby nekončila pod okrajem obrazovky. Od 768 px (24. 12.): na velkém telefonu na šířku
+   a v nízkém okně se k poslední poradně jinak nedalo dostat. */
+@media screen and (min-width:768px) and (max-width:991px){
+  .mega_grid{grid-template-rows:repeat(6,auto) minmax(0,1fr)} /* řádky krajů drží místo, ať má kraj jednu poradnu, nebo šest */
+}
+@media screen and (min-width:768px){
   .mega_grid[style*="--mega-radku"] .mega_pane{grid-row:1/span calc(var(--mega-radku) + 1)}
   .mega_grid[style*="--mega-radku"]{grid-template-rows:repeat(var(--mega-radku),auto) minmax(0,1fr)}
   .mega{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+}
+
+/* Nejmenší telefony (24. 12., průchod 26 stránek × 31 šířek): zmáčknuté logo, uříznutý e-mail poradny, jméno v Týmu, nadpis kraje a tlačítko na Děkujeme */
+@media (max-width:389px){
+  .k3t1_cell .crew_place a{line-height:1.15;margin-block:0}
+}
+@media (max-width:359px){
+  .navbar .navbar_component{gap:4px}
+  .navbar .navbar_actions{gap:6px}
+  .navbar .navbar_logo{flex:none}
+  .navbar .navbar_logo img,.navbar.is-scrolled .navbar_logo img{height:34px;max-width:none}
+  .navbar .navbar_cta.button{padding-inline:10px;font-size:.8125rem}
+  .where_contact>a{font-size:.8125rem;min-width:0;overflow-wrap:anywhere}
+  .k3t1_cell .heading-style-h4{white-space:normal}
+  .sh .heading-style-h2{font-size:2rem}
+  .next_steps .thanks_vcard{max-width:100%;padding-inline:10px;gap:8px;font-size:.8125rem}
 }
 
 /* ---- webflow/cookies.css ---- */
