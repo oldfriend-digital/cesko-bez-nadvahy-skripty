@@ -999,19 +999,24 @@ const formPhone = (form, p) => {
   btn.addEventListener('click', () => { clearTimeout(t); if (najetim) { najetim = false; return; } set(panel.hidden); });
   item.addEventListener('mouseenter', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => { if (panel.hidden) { set(true); najetim = true; } }, 120); });
   item.addEventListener('mouseleave', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => set(false), 260); });
-  // Cesta myší šikmo ke kartám vede přes další kraje: dokud kurzor míří k panelu poraden, kraj se nepřepíná
-  panel.addEventListener('mousemove', e => { stopa = [...stopa.slice(-5), { x: e.clientX, y: e.clientY }]; });
-  const kPanelu = e => {
-    const p = panes.find(x => !x.hidden), bod = stopa[0]; if (!p || !bod) return false;
-    const b = p.getBoundingClientRect(), dx = e.clientX - bod.x, dy = e.clientY - bod.y; if (dx <= 0) return false;
-    const y = e.clientY + dy / dx * (b.left - e.clientX); // kde dráha protne levou hranu panelu
-    return y >= b.top - 40 && y <= b.bottom + 40;
+  // Cesta myší šikmo ke kartám vede přes další kraje: dokud kurzor míří k panelu poraden, kraj se nepřepíná.
+  // Směr se bere z posledních 200 ms pohybu; když se kurzor zastaví nebo zahne, kraj pod ním se vybere.
+  const cerstve = () => { const ted = performance.now(); stopa = stopa.filter(z => ted - z.t < 200); return stopa; };
+  panel.addEventListener('mousemove', e => { cerstve().push({ x: e.clientX, y: e.clientY, t: performance.now() }); });
+  const kPanelu = (x, y) => {
+    const p = panes.find(q => !q.hidden), z = cerstve()[0]; if (!p || !z || x <= z.x) return false;
+    const b = p.getBoundingClientRect(), kde = y + (y - z.y) / (x - z.x) * (b.left - x); // kde dráha protne levou hranu panelu
+    return kde >= b.top - 40 && kde <= b.bottom + 40;
   };
+  const vyber = (row, x, y) => { clearTimeout(r); r = setTimeout(() => {
+    const z = cerstve().slice(-1)[0];
+    if (z && kPanelu(z.x, z.y)) vyber(row, z.x, z.y); else activate(row.dataset.rid);
+  }, kPanelu(x, y) ? 120 : 70); };
   panes.forEach(p => p.addEventListener('mouseenter', () => clearTimeout(r)));
   rows.forEach(row => {
     let prstem = false, byl = false; // stav před dotykem: fokus kraj vybere dřív, než přijde click
     row.addEventListener('pointerdown', e => { prstem = e.pointerType !== 'mouse'; byl = row.classList.contains('is-active'); });
-    row.addEventListener('mouseenter', e => { if (!HOVER.matches) return; clearTimeout(r); r = setTimeout(() => activate(row.dataset.rid), kPanelu(e) ? 350 : 70); });
+    row.addEventListener('mouseenter', e => { if (HOVER.matches) vyber(row, e.clientX, e.clientY); });
     row.addEventListener('focus', () => { if (!MOBILE.matches) activate(row.dataset.rid); });
     row.addEventListener('click', e => {
       const dotyk = prstem && e.detail > 0, rozbaleny = dotyk ? byl : row.classList.contains('is-active'); prstem = false;
