@@ -998,10 +998,11 @@ const formPhone = (form, p) => {
   // Menu otevřené najetím první kliknutí na Poradny nezavře (otevřelo se samo těsně předtím), zavře ho až další
   btn.addEventListener('click', () => { clearTimeout(t); if (najetim) { najetim = false; return; } set(panel.hidden); });
   item.addEventListener('mouseenter', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => { if (panel.hidden) { set(true); najetim = true; } }, 120); });
-  item.addEventListener('mouseleave', () => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => set(false), 260); });
+  // Od tlačítka vpravo ke krajům vlevo vede cesta lištou mimo nabídku: v liště se s zavřením čeká déle
+  item.addEventListener('mouseleave', e => { if (!HOVER.matches) return; clearTimeout(t); t = setTimeout(() => set(false), item.closest('[data-nav]').contains(e.relatedTarget) ? 700 : 260); });
   // Cesta myší šikmo ke kartám vede přes další kraje: dokud kurzor míří k panelu poraden, kraj se nepřepíná.
-  // Směr se bere z posledních 200 ms pohybu; když se kurzor zastaví nebo zahne, kraj pod ním se vybere.
-  const cerstve = () => { const ted = performance.now(); stopa = stopa.filter(z => ted - z.t < 200); return stopa; };
+  // Směr se bere z posledních 300 ms pohybu; když se kurzor zastaví nebo zahne, kraj pod ním se vybere.
+  const cerstve = () => { const ted = performance.now(); stopa = stopa.filter(z => ted - z.t < 300); return stopa; };
   panel.addEventListener('mousemove', e => { cerstve().push({ x: e.clientX, y: e.clientY, t: performance.now() }); });
   const kPanelu = (x, y) => {
     const p = panes.find(q => !q.hidden), z = cerstve()[0]; if (!p || !z || x <= z.x) return false;
