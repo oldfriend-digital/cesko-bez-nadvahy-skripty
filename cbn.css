@@ -869,6 +869,12 @@ select.form_input{appearance:none;padding-right:48px;background:#fff url("data:i
 @media (max-width:991px){
 .mega_cards{grid-template-columns:1fr}
 }
+@media (min-width:768px)and (max-width:991px){
+.mega_grid{grid-template-rows:repeat(6,auto) minmax(0,1fr)}
+}
+@media (min-width:768px){
+.mega{max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+}
 @media (max-width:767px){
 .navbar_item{flex-direction:column}
 .navbar_mega-toggle{justify-content:space-between;width:100%}
@@ -1260,8 +1266,8 @@ section:not([class*=theme-]):not(.section_vyber):not(.section_hero):not(.section
     animation:vlna-ztracena linear both;animation-timeline:view();--sx:1}
   [data-textura="10"] body :is(.section_dotazy,.section_kde,.section_about:not(.is-band))::before{--sx:-1}}}
 [data-textura="11"] body :is(.section_jak,.section_konzultace){position:relative;isolation:isolate}
-[data-textura="11"] body :is(.section_jak,.section_konzultace)::after{content:"";position:absolute;z-index:-1;top:0;right:0;width:min(1300px,88%);height:250px;pointer-events:none;--o:1;opacity:var(--o);background:url(foto/v14/stuha-vlna.webp) right -60px top -175px/1300px auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(#000 70%,transparent);mask-composite:intersect}
-[data-textura="11"] body .section_konzultace::after{width:min(460px,32%);height:250px;background:url(foto/v14/stuha-roh.webp) right -150px top -150px/760px auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%),linear-gradient(#000 65%,transparent);mask-image:linear-gradient(90deg,transparent,#000 35%),linear-gradient(#000 65%,transparent)}
+[data-textura="11"] body :is(.section_jak,.section_konzultace)::after{content:"";position:absolute;z-index:-1;top:0;right:0;width:min(1300px,88%);height:250px;pointer-events:none;--o:1;opacity:var(--o);background:url(foto/v14/stuha-vlna.avif) right -60px top -175px/1300px auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 38%),linear-gradient(#000 70%,transparent);mask-composite:intersect}
+[data-textura="11"] body .section_konzultace::after{width:min(460px,32%);height:250px;background:url(foto/v14/stuha-roh.avif) right -150px top -150px/760px auto no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%),linear-gradient(#000 65%,transparent);mask-image:linear-gradient(90deg,transparent,#000 35%),linear-gradient(#000 65%,transparent)}
 @media (max-width:767px){
 [data-textura="11"] body :is(.section_jak,.section_konzultace)::after{display:none}
 }
@@ -2419,6 +2425,32 @@ span.crew_place a:hover{color:#fff}
 @media (max-width:767px){
 .why-strip_person.is-group{width:min(100% + 2 * var(--_layout---card-padding--horizontal),440px);margin-left:max(-1 * var(--_layout---card-padding--horizontal),100% + var(--_layout---card-padding--horizontal) - 440px)}
 }
+@media (max-width:389px){
+.k3t1_cell .crew_place a{line-height:1.15;margin-block:0}
+}
+@media (max-width:359px){
+.navbar .navbar_component{gap:4px}
+.navbar .navbar_actions{gap:6px}
+.navbar .navbar_logo{flex:none}
+.navbar .navbar_logo img,.navbar.is-scrolled .navbar_logo img{height:34px;max-width:none}
+.navbar .navbar_cta.button{padding-inline:10px;font-size:.8125rem}
+.where_contact>a{font-size:.8125rem;min-width:0;overflow-wrap:anywhere}
+.k3t1_cell .heading-style-h4{white-space:normal}
+.sh .heading-style-h2{font-size:2rem}
+.next_steps .thanks_vcard{max-width:100%;padding-inline:10px;gap:8px;font-size:.8125rem}
+}
+.navbar{position:fixed;top:0;left:0;right:0}
+.page-wrapper{padding-top:64px}
+@media print{
+.navbar{position:absolute}
+}
+@media (min-width:768px){
+.hero_people{will-change:transform}
+}
+.why-strip_person.is-group{filter:none;border-image:url(foto/proc-tym-stin.avif) 128 0 0 128 fill/64px 0 0 64px/64px 0 0 64px}
+@media (max-width:1199px){
+.why-strip_person.is-group{border-image-source:url(foto/proc-tym-stin-maly.avif)}
+}
 
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -2541,6 +2573,18 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
   .sh .heading-style-h2{font-size:2rem}
   .next_steps .thanks_vcard{max-width:100%;padding-inline:10px;gap:8px;font-size:.8125rem}
 }
+
+/* Plynulé posouvání (25. 12., Vašek: „trošku se mi stránka trhá při scrollování“). Vzhled se nemění, jen se při posunu nepřekresluje celá stránka.
+   1. Lišta se po odscrollování zmenší z 64 na 56 px. Dokud stála v toku stránky, posunula o 8 px všechno pod sebou a prohlížeč celou stránku kreslil znovu.
+      Teď je mimo tok a její místo drží odsazení.
+   2. Poradci v úvodu se posouvají ve vlastní vrstvě, modrá plocha pod nimi se nepřekresluje.
+   3. Stín skupiny v Proč jsme jiní je hotový obrázek (stin-proc.py) místo dvou filtrů drop-shadow. */
+.navbar{position:fixed;top:0;left:0;right:0}
+.page-wrapper{padding-top:64px}
+@media print{.navbar{position:absolute}}
+@media (min-width:768px){.hero_people{will-change:transform}}
+.why-strip_person.is-group{filter:none;border-image:url(foto/proc-tym-stin.avif) 128 0 0 128 fill/64px 0 0 64px/64px 0 0 64px}
+@media (max-width:1199px){.why-strip_person.is-group{border-image-source:url(foto/proc-tym-stin-maly.avif)}}
 
 /* ---- webflow/cookies.css ---- */
 /* Cookie lišta (OFS postup ofs-cookies 0.1.0): karta vpravo dole s logem, obsah přímo na ploše. Vidět jen s třídou is-open

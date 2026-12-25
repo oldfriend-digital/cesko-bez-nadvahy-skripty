@@ -97,8 +97,9 @@
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
-    // Skok na místo na stránce: 1,2 s, zastaví těsně pod menu (volá i v8.js)
-    const menu = () => { const n = $('.navbar'); return n && /sticky|fixed/.test(getComputedStyle(n).position) ? n.offsetHeight : 0; };
+    // Skok na místo na stránce: 1,2 s, zastaví těsně pod menu (volá i v8.js). Po odscrollování má lišta vždy 56 px (v8.css, .navbar.is-scrolled),
+    // aktuální výška by na začátku stránky byla 64 a skok by skončil o 8 px výš.
+    const menu = () => { const n = $('.navbar'); return n && /sticky|fixed/.test(getComputedStyle(n).position) ? 56 : 0; };
     window.cbnSkoc = cil => lenis.scrollTo(cil, { duration: 1.2, easing: gsap.parseEase(EASE), offset: cil ? -menu() : 0 });
     // Webflow má na kotvy vlastní posun; odpojit ho, než klik zachytí
     addEventListener('click', () => { if (window.jQuery) window.jQuery(document).off('click.wf-scroll'); }, { capture: true, once: true });
