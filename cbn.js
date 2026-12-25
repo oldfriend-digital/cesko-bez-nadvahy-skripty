@@ -4,6 +4,8 @@
 {
 document.querySelectorAll('[data-hidden]').forEach(el => { el.hidden = true; el.removeAttribute('data-hidden'); });
 document.querySelectorAll('[data-required]').forEach(el => { el.required = true; el.removeAttribute('data-required'); });
+/* Webflow počítá sizes ze šířky ve třídě a atribut nejde přepsat: skupina terapeutů v Proč jsme jiní se stahovala menší, než se zobrazuje, a byla rozmazaná */
+document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes = '(max-width: 767px) 100vw, (max-width: 1199px) 360px, 672px'; });
 /* Webflow vkládá kolem &nbsp; prázdné komentáře (290<!-- -->&nbsp;<!-- -->Kč); text je pak ve třech uzlech a písmo
    se mezi nimi nevyrovná (širší o ~1 px). Komentáře pryč a sousední texty spojit jako v prototypu. */
 { const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT), kom = [];
