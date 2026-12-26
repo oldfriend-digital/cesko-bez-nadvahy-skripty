@@ -2489,7 +2489,7 @@ span.crew_place a:hover{color:#fff}
 @media screen and (max-width: 767px){.zaver_panel::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
 .about-cta::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:0;top:0;width:100%;height:100%;transform:none;filter:none;opacity:1;background:url(foto/v14/textura-vrstevnice-modra.svg) 100% 0/960px 960px repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 88%);mask-image:linear-gradient(90deg,transparent 30%,#000 88%)}
 @media screen and (max-width: 767px){.about-cta::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%)}}
-.section_proc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(foto/v13/textura-metr.svg) 50% 58%/2600px 900px no-repeat}
+.section_proc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:image-set(url(foto/v13/textura-metr.avif) 1x,url(foto/v13/textura-metr-2x.avif) 2x) 50% 58%/2600px 900px no-repeat}
 @media screen and (max-width: 767px){.section_proc::before{background-size:1700px 588px;background-position:50% 30%}}
 .contact_row:last-child{border-bottom:0}
 .k3j2_axis::before{content:"";position:absolute;left:0;right:0;top:5px;border-top:1px solid var(--_theme---border--primary)}
@@ -2689,7 +2689,7 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
     background:url(foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;will-change:transform;
     animation:m-vrstevnice linear 60 both;animation-timeline:scroll(root);animation-range:0px 57600px}
   .lenis .footer-reveal .m-vzor .main-wrapper{background:none}
-  .lenis .footer-reveal .m-podklad{position:absolute;inset:0;z-index:-1;clip-path:inset(0);pointer-events:none;background:var(--_primitives---ground--100)}
+  .lenis .footer-reveal .m-podklad{position:absolute;inset:0;z-index:-1;clip-path:inset(0);pointer-events:none;background:var(--_primitives---ground--100,var(--neutral--ground-100))}
 }}
 
 /* Metr za kartou Proč jsme jiní se při posouvání protahuje po své ose (první náhled 23. 12., Vašek 26. 12. ho chce zpátky). Obrázek vkládá pohyb.js. */
