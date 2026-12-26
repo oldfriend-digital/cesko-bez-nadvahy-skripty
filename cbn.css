@@ -2706,6 +2706,10 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 .m-osa .k3j2_step{z-index:1}
 .m-osa .k3j2_step::before{transition:transform .3s var(--m-ease),background-color .3s;transform:scale(.6);background:var(--_primitives---ground--300,#c3cbe2)}
 .m-osa .k3j2_step.m-krok::before{transform:none;background:var(--_primitives---blue--500,var(--brand--blue-500))}
+/* odkrývání kroku: tečka zůstává na lince, o 16 px se zvedá jen text */
+.m-osa .k3j2_step.rv{translate:none!important}
+.m-osa .k3j2_step.rv>*{translate:0 16px}
+.m-osa .k3j2_step.rv.is-in>*{translate:0 0;transition:translate .8s var(--m-ease) calc(var(--i,0) * 60ms)}
 .m-kroky li:not(:last-child)::before{transform:scaleY(0);transform-origin:50% 0}
 .m-kroky.je-tu li:not(:last-child)::before{transform:none;transition:transform .8s var(--m-ease) .3s}
 .m-kroky.je-tu li:nth-child(2)::before{transition-delay:.9s}
@@ -2734,6 +2738,9 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 .m-metr{position:absolute;inset:0;z-index:-1;pointer-events:none}
 /* jen samotný pás (3200 × 136 px) natočený o −11°, ne celá průhledná plocha 2600 × 900 */
 .m-metr img{position:absolute;left:50%;top:58%;width:3200px;height:136px;max-width:none;margin:-140px 0 0 -1600px;will-change:transform}
+/* dokud se karta objevuje, metr počká, jinak by skrz ni prosvítal */
+.m-metr{transition:opacity .3s var(--m-ease)}
+.section_proc:has(.why-strip.rv) .m-metr{opacity:0}
 @media (max-width:991px){.m-metr{display:none}}
 
 /* ---- text-wrap položek CMS ---- */
