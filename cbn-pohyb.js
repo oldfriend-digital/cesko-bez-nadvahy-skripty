@@ -100,6 +100,9 @@
     // Skok na místo na stránce: 1,2 s, zastaví těsně pod menu (volá i v8.js). Po odscrollování má lišta vždy 56 px (v8.css, .navbar.is-scrolled),
     // aktuální výška by na začátku stránky byla 64 a skok by skončil o 8 px výš.
     const menu = () => { const n = $('.navbar'); return n && /sticky|fixed/.test(getComputedStyle(n).position) ? 56 : 0; };
+    // vlastní vrstva pro vrstevnice pod obsahem (pohyb.css, Podklad při plynulém posouvání)
+    const obsah = $('.main-wrapper'), stranka = $('.page-wrapper');
+    if (obsah && stranka && (document.body.dataset.textura || root.dataset.textura) === '3') { stranka.classList.add('m-vzor'); const p = document.createElement('div'); p.className = 'm-podklad'; p.setAttribute('aria-hidden', 'true'); obsah.prepend(p); }
     window.cbnSkoc = cil => lenis.scrollTo(cil, { duration: 1.2, easing: gsap.parseEase(EASE), offset: cil ? -menu() : 0 });
     // Webflow má na kotvy vlastní posun; odpojit ho, než klik zachytí
     addEventListener('click', () => { if (window.jQuery) window.jQuery(document).off('click.wf-scroll'); }, { capture: true, once: true });
@@ -139,6 +142,16 @@
   // Při posouvání: poradci v úvodu jedou pomaleji než text (jen počítač a tablet)
   const hero = $('.hero_panel'), lide = hero && $('.hero_people', hero);
   if (lide) ScrollTrigger.create({ trigger: hero, start: 0, end: 'bottom top', onUpdate: st => { lide.style.transform = st.progress && !MOBIL.matches ? `translate3d(0,${(90 * st.progress).toFixed(2)}px,0)` : ''; } });
+
+  // Metr za kartou Proč jsme jiní se protahuje po své ose (−11°), uprostřed cesty leží tam, kde bez pohybu. Jen počítač; adresy obrázku má v8.css.
+  const proc = $('.section_proc'), metr = proc && innerWidth > 991 && innerWidth <= 1920 && [...getComputedStyle(proc, '::before').backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]);
+  if (metr && metr.length) {
+    const box = document.createElement('div'), img = new Image(2600, 900), d = 150, t = Math.tan(11 * Math.PI / 180);
+    box.className = 'm-metr'; box.setAttribute('aria-hidden', 'true'); img.alt = ''; img.decoding = 'async';
+    if (metr[1]) img.srcset = `${metr[0]} 1x, ${metr[1]} 2x`; img.src = metr[0];
+    box.append(img); proc.prepend(box); proc.classList.add('is-metr');
+    gsap.fromTo(img, { x: d, y: -d * t }, { x: -d, y: d * t, ease: 'none', scrollTrigger: { trigger: proc, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+  }
 
   if (!MOBIL.matches) {
     // Nadpisy sekcí vyjedou po řádcích, štítek a text vedle nich se objeví. Na mobilu je nechá v8.js jen objevit.

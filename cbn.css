@@ -1157,7 +1157,7 @@ section:not([class*=theme-]):not(.section_vyber):not(.section_hero):not(.section
 .section_zaver{color:var(--_theme---text--body)}
 .zaver_panel{background-color:var(--brand--blue-500);color:#fff}
 .section_proc{position:relative;isolation:isolate}
-.section_proc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(foto/v13/textura-metr.svg) 50% 58%/2600px 900px no-repeat}
+.section_proc::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:image-set(url(foto/v13/textura-metr.avif) 1x,url(foto/v13/textura-metr-2x.avif) 2x) 50% 58%/2600px 900px no-repeat}
 @media (max-width:991px){
 .section_proc::before{display:none}
 }
@@ -2340,14 +2340,14 @@ body:not(.v15-b7) .voices .voices_note{width:min(calc(100% - 64px),460px)}
 .next_steps li:last-child{padding-bottom:0}
 .next_steps li+li{border-top:0}
 .next_steps li:not(:last-child)::before{content:"";position:absolute;left:19.5px;top:48px;bottom:8px;border-left:1px solid var(--_theme---border--primary)}
-.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band){background:linear-gradient(180deg,rgba(255,255,255,0) 35%,#fff calc(100% - var(--panel-gutter)))}
+.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band){--pruh:calc(var(--panel-gutter) + var(--_sizes---radius--large));--prechod:linear-gradient(180deg,rgba(255,255,255,0) 35%,#fff calc(100% - var(--panel-gutter)));background:var(--prechod) 0 0/var(--pruh) 100% no-repeat,var(--prechod) 100% 0/var(--pruh) 100% no-repeat,linear-gradient(#fff,#fff) 0 100%/100% var(--panel-gutter) no-repeat}
 .section_dotazy.is-band{position:relative;isolation:isolate}
 .section_dotazy.is-band::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;pointer-events:none;background:url(foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;-webkit-mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%);mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%)}
 @media (max-width:767px){
 .section_dotazy.is-band::before{width:100%;height:480px;-webkit-mask:linear-gradient(180deg,#000,transparent);mask:linear-gradient(180deg,#000,transparent)}
 }
 .band.is-voices{background:linear-gradient(90deg,rgba(11,21,51,.45) 0%,var(--neutral--navy-900) 30%,var(--neutral--navy-900) 45%,rgba(11,21,51,.55) 72%,rgba(11,21,51,0) 100%),url(foto/v14/textura-vrstevnice-modra.svg) 100% 50%/960px 960px repeat,var(--neutral--navy-900)}
-.footer-reveal .main-wrapper{position:relative;z-index:1;background:linear-gradient(color-mix(in srgb,var(--neutral--ground-100) 33%,transparent),color-mix(in srgb,var(--neutral--ground-100) 33%,transparent)),url(foto/v14/textura-vrstevnice.svg) 0 calc(-1 * var(--main-top,0px))/960px 960px repeat,var(--neutral--ground-100);box-shadow:0 32px 48px -32px rgba(11,21,51,.18)}
+.footer-reveal .main-wrapper{position:relative;z-index:1;background:linear-gradient(rgba(236,239,246,.33),rgba(236,239,246,.33)),url(foto/v14/textura-vrstevnice.svg) 0 calc(-1 * var(--main-top,0px))/960px 960px repeat,var(--neutral--ground-100);box-shadow:0 32px 48px -32px rgba(11,21,51,.18)}
 :root:not([data-textura="3"]) body.footer-reveal .main-wrapper{background:var(--neutral--ground-100)}
 .footer-reveal .footer_component{position:sticky;bottom:var(--panel-gutter);z-index:0}
 .poradny_list .pick_grid.is-plain{margin:var(--_layout---spacing--medium) 0 0;padding:var(--_layout---card-padding--vertical) var(--_layout---card-padding--horizontal);border-radius:var(--_sizes---radius--large);background:var(--neutral--ground-100);box-shadow:none}
@@ -2450,6 +2450,15 @@ span.crew_place a:hover{color:#fff}
 .why-strip_person.is-group{filter:none;border-image:url(foto/proc-tym-stin.avif) 128 0 0 128 fill/64px 0 0 64px/64px 0 0 64px}
 @media (max-width:1199px){
 .why-strip_person.is-group{border-image-source:url(foto/proc-tym-stin-maly.avif)}
+}
+@media (max-width:767px){
+.navbar_item .mega{background:none;box-shadow:none}
+.mega .mega_row{min-height:44px;padding-block:11px}
+.mega .mega_row>svg{opacity:1;transform:none;color:var(--neutral--navy-900)}
+.mega .mega_row.is-active>svg{transform:rotate(90deg)}
+.mega .mega_pane{padding-top:12px}
+.mega .mega_pane-head{display:none}
+.mega .mega_map{margin-top:16px}
 }
 
 /* ---- webflow/out/pseudo.css ---- */
@@ -2669,6 +2678,26 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 .howto_card.chip-wait.chip-in :is(.howto_meals li,.howto_chip){transition:opacity .3s var(--m-ease) calc(var(--d) + .35s + var(--j,3) * .14s),translate .3s var(--m-ease) calc(var(--d) + .35s + var(--j,3) * .14s)}
 /* Mobil: nic se neposouvá, obsah se jen objeví */
 @media (max-width:767px){.rv{translate:none!important}.howto_card.chip-wait{translate:none;scale:1}.howto_card.chip-wait :is(.howto_meals li,.howto_chip){translate:none}.howto_card.chip-wait .howto_bars i::after{transform:none}}
+
+/* Podklad při plynulém posouvání (Vašek 26. 12.: „furt se to trhá na hp v oblasti mapy a pak i tady u sekce“).
+   Vrstevnice přes celou stránku musel prohlížeč při každém posunu kreslit znovu. Teď je to jedna vrstva o velikosti okna, kterou jen posouvá
+   grafická karta: jede se stránkou a po každé dlaždici (960 px) začne znovu, takže vzor sedí na stejném místě jako dřív.
+   Jen když běží Lenis (myš a touchpad) a prohlížeč umí animaci podle posunu; jinde zůstává původní podklad z v8.css. */
+@supports (animation-timeline:scroll()){@media screen{
+  @keyframes m-vrstevnice{to{transform:translate3d(0,-960px,0)}}
+  .lenis .page-wrapper.m-vzor::before,.lenis .footer-reveal .m-podklad::before{content:"";position:fixed;inset:0 0 auto;height:calc(100vh + 960px);pointer-events:none;
+    background:url(foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;will-change:transform;
+    animation:m-vrstevnice linear 60 both;animation-timeline:scroll(root);animation-range:0px 57600px}
+  .lenis .footer-reveal .m-vzor .main-wrapper{background:none}
+  .lenis .footer-reveal .m-podklad{position:absolute;inset:0;z-index:-1;clip-path:inset(0);pointer-events:none;background:var(--_primitives---ground--100)}
+}}
+
+/* Metr za kartou Proč jsme jiní se při posouvání protahuje po své ose (první náhled 23. 12., Vašek 26. 12. ho chce zpátky). Obrázek vkládá pohyb.js. */
+.section_proc.is-metr{overflow-x:clip}
+.section_proc.is-metr::before{content:none}
+.m-metr{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.m-metr img{position:absolute;left:50%;top:58%;width:2600px;height:900px;max-width:none;margin:-522px 0 0 -1300px;will-change:transform}
+@media (max-width:991px){.m-metr{display:none}}
 
 /* ---- text-wrap položek CMS ---- */
 /* třídy z <li> prototypu na položkách CMS */
