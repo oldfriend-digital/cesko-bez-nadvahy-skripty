@@ -2589,9 +2589,9 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 /* Menu Poradny na telefonu (Vašek 26. 12.: „menu návrh vpravo super“): bez bílého boxu a stínu, řádky na prst, šipka u každého kraje.
    Bez odkazu „Stránka kraje“: na stránku kraje vede druhé klepnutí na rozbalený kraj. */
 @media (max-width:767px){
-  .navbar_item .mega{background:none;box-shadow:0 1px 0 var(--_theme---border--primary) inset}
+  .navbar_item .mega{background:none;box-shadow:none}
   .mega .mega_row{min-height:44px;padding-block:11px}
-  .mega .mega_row>svg{opacity:1;transform:none}
+  .mega .mega_row>svg{opacity:1;transform:none;color:var(--_primitives---navy--900)}
   .mega .mega_row.is-active>svg{transform:rotate(90deg)}
   .mega .mega_pane{padding-top:12px}
   .mega .mega_pane-head{display:none}
