@@ -2612,6 +2612,13 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
   .mega .mega_map{margin-top:16px}
 }
 
+/* Města (Vašek 26. 12.: kraj → město → poradna): rozcestník města a řádek města v seznamu u mapy, stejně jako na konci v8.css */
+.section_page-hero[data-mesto] .breadcrumb{margin-bottom:var(--_layout---spacing--medium)}
+.section_page-hero[data-mesto]+section>.padding-global>.container-large>.padding-section-small{padding-top:var(--_layout---spacing--xx-large)}
+.section_vyber[data-mesto] .poradna-grid:not(:has(>:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr));max-width:56rem}
+@media (max-width:767px){.section_vyber[data-mesto] .poradna-grid:not(:has(>:nth-child(3))){grid-template-columns:1fr}}
+button.map_row{width:calc(100% + 24px);text-align:left;font:inherit;color:inherit}
+
 /* ---- webflow/cookies.css ---- */
 /* Cookie lišta (OFS postup ofs-cookies 0.1.0): karta vpravo dole s logem, obsah přímo na ploše. Vidět jen s třídou is-open
    (dává ji cookies.js), protože atribut hidden Webflow při publikaci zahodí; bez JS se neukáže. Barvy jsou jen proměnné webu.
