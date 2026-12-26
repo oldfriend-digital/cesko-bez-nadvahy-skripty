@@ -354,7 +354,7 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
         return;
       }
     }
-    const vse = other && other.querySelector('b + span'); if (vse && cards.length) vse.textContent = `Všech ${cards.length} ${word(cards.length)} v Česku`;
+    const vse = other && other.querySelector('b + span'); if (vse && cards.length) vse.textContent = `Všech ${cards.length}\u00a0${word(cards.length)} v\u00a0Česku`;
   });
 
   // ---- O nás: tým z CMS (Terapeuti se „Zobrazit v týmu“) a tváře u výzvy ----
