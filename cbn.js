@@ -241,10 +241,26 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     // Odkaz položky vnořeného listu Webflow publikuje jako „#“ (vazba na stránku poradny chybí): adresa podle místa z karet megamenu
     links.forEach(a => { if (a.getAttribute('href') === '#') { const c = cards.find(c => (c.querySelector('.mega_card-text b') || {}).textContent?.trim() === a.textContent.trim()); if (c) a.setAttribute('href', c.getAttribute('href')); } });
     if (lbl) lbl.textContent = links.length === 1 ? 'Poradna' : 'Poradny';
+    // Dvě poradny v jednom městě: „Brno, Brno“ nic neříká, proto názvy poraden
+    const mesta = links.map(a => mestoZ(a.textContent));
+    links.forEach((a, i) => {
+      const c = mesta.filter(m => m === mesta[i]).length > 1 && cards.find(x => x.getAttribute('href') === a.getAttribute('href'));
+      if (c) a.textContent = c.querySelector('.mega_card-text > span').textContent.trim();
+    });
     links.forEach((a, i) => {
       let el = a;
       if (a.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) { el = document.createElement('span'); el.textContent = a.textContent; a.replaceWith(el); }
       if (i) el.before(document.createTextNode(', '));
+    });
+  });
+  // Terapeuti na úvodu: dvě poradny v jednom městě = jeden odkaz na rozcestník města
+  $$('.crew_place').forEach(p => {
+    const byl = new Map();
+    $$('a', p).forEach(a => {
+      const m = mestoZ(a.textContent), prvni = byl.get(m);
+      if (!prvni) { byl.set(m, a); return; }
+      prvni.textContent = m; prvni.href = '/mesto/' + slugify(m);
+      (a.closest('.w-dyn-item') || a).remove();
     });
   });
   // Adresa a údaje „Kde nás najdete“: prázdná pole z CMS se neukazují
@@ -311,10 +327,14 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   // a tady zůstanou jen ty z kraje ze slugu stránky
   const oblastSlug = (location.pathname.match(/^\/poradny\/([^/]+)/) || [])[1];
   if (oblastSlug) $$('.section_vyber .poradna-tile[data-oblast]').forEach(t => { if (t.dataset.oblast !== oblastSlug) t.remove(); });
+  // Úvod kraje bývá psaný pro jedinou poradnu („Poradna je v Brně, přímo v …“). Jakmile přibude druhá, platí obecná věta jako u krajů s víc poradnami.
+  if (oblastSlug && inRegion(oblastSlug).length > 1) $$('.section_page-hero p').forEach(p => {
+    if (/^Poradna je\s/.test(p.textContent.trim())) p.textContent = 'Poradny najdete většinou přímo v poliklinikách. Vyberte tu, kam to máte nejblíž, a\u00a0my\u00a0se vám ozveme.';
+  });
   // Stránka města (/mesto/{slug}): z listu všech poraden zůstanou jen poradny města, v pořadí z CMS
   const mestoSlug = (location.pathname.match(/^\/mesto\/([^/]+)/) || [])[1];
   if (mestoSlug) {
-    $$('.section_vyber .poradna-tile[data-misto]').forEach(t => { if (slugify(mestoZ(t.dataset.misto)) !== mestoSlug) t.remove(); });
+    $$('.section_vyber .poradna-tile[data-misto]').forEach(t => { if (slugify(mestoZ(t.dataset.misto)) !== mestoSlug || (rid && t.dataset.oblast !== rid)) t.remove(); });
     $$('.section_vyber a[data-hash]').forEach(a => { const t = a.closest('[data-slug]'); if (t) a.setAttribute('href', '/poradna/' + t.dataset.slug + '#' + a.dataset.hash); });
   }
   $$('.poradna-tile').forEach(t => {
