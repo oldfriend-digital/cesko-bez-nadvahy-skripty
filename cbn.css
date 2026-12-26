@@ -1221,7 +1221,7 @@ section:not([class*=theme-]):not(.section_vyber):not(.section_hero):not(.section
 .voices_note.is-accent{color:#fff;background:var(--neutral--navy-900);border-color:var(--neutral--navy-900)}
 .is-band .crew_photo,.is-band .founder_photo{background:var(--neutral--ground-100)}
 .about-how_num{font-variant-numeric:tabular-nums;color:var(--_theme---text--muted)}
-.page-wrapper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.page-wrapper::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none}
 [data-textura="1"] body .page-wrapper::before{opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .04 0 0 0 0 .08 0 0 0 0 .2 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 [data-textura="2"] body .page-wrapper::before{background:linear-gradient(rgba(11,21,51,.045) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(11,21,51,.045) 1px,transparent 1px) 0 0/40px 40px,
              linear-gradient(rgba(11,21,51,.022) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,rgba(11,21,51,.022) 1px,transparent 1px) 0 0/8px 8px}
@@ -2340,7 +2340,12 @@ body:not(.v15-b7) .voices .voices_note{width:min(calc(100% - 64px),460px)}
 .next_steps li:last-child{padding-bottom:0}
 .next_steps li+li{border-top:0}
 .next_steps li:not(:last-child)::before{content:"";position:absolute;left:19.5px;top:48px;bottom:8px;border-left:1px solid var(--_theme---border--primary)}
-.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band){--pruh:calc(var(--panel-gutter) + var(--_sizes---radius--large));--prechod:linear-gradient(180deg,rgba(255,255,255,0) 35%,#fff calc(100% - var(--panel-gutter)));background:var(--prechod) 0 0/var(--pruh) 100% no-repeat,var(--prechod) 100% 0/var(--pruh) 100% no-repeat,linear-gradient(#fff,#fff) 0 100%/100% var(--panel-gutter) no-repeat}
+.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band){position:relative;box-shadow:inset 0 calc(-1 * var(--panel-gutter)) 0 #fff}
+.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band)::before,.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band)::after{content:"";position:absolute;z-index:-2;top:0;bottom:0;left:0;width:calc(var(--panel-gutter) + var(--_sizes---radius--large));pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,0) 35%,#fff calc(100% - var(--panel-gutter)))}
+.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band)::after{left:auto;right:0}
+@media (min-width:768px){
+.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band)::before,.page-wrapper .main-wrapper>:is(.section_hero,.section_page-hero):has(+ .is-band)::after{will-change:transform}
+}
 .section_dotazy.is-band{position:relative;isolation:isolate}
 .section_dotazy.is-band::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:60%;pointer-events:none;background:url(foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;-webkit-mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%);mask:linear-gradient(90deg,#000 0%,rgba(0,0,0,.6) 35%,transparent 100%)}
 @media (max-width:767px){
@@ -2462,7 +2467,7 @@ span.crew_place a:hover{color:#fff}
 }
 
 /* ---- webflow/out/pseudo.css ---- */
-.page-wrapper::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.page-wrapper::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none}
 .finder_input::placeholder{color:#5f6a8c}
 @media screen and (max-width: 767px){.map_pin::before{content:"";position:absolute;inset:-12px;border-radius:50%}}
 .map_row::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:var(--_theme---border--primary)}
@@ -2682,21 +2687,23 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 /* Podklad při plynulém posouvání (Vašek 26. 12.: „furt se to trhá na hp v oblasti mapy a pak i tady u sekce“).
    Vrstevnice přes celou stránku musel prohlížeč při každém posunu kreslit znovu. Teď je to jedna vrstva o velikosti okna, kterou jen posouvá
    grafická karta: jede se stránkou a po každé dlaždici (960 px) začne znovu, takže vzor sedí na stejném místě jako dřív.
-   Jen když běží Lenis (myš a touchpad) a prohlížeč umí animaci podle posunu; jinde zůstává původní podklad z v8.css. */
+   Jen když běží Lenis (myš a touchpad) a prohlížeč umí animaci podle posunu; jinde zůstává původní podklad z v8.css.
+   Obrázek …-podklad.svg má barvu podkladu a krytí linek 0,67 rovnou v sobě (vrstva bez průhlednosti je levnější). */
 @supports (animation-timeline:scroll()){@media screen{
   @keyframes m-vrstevnice{to{transform:translate3d(0,-960px,0)}}
   .lenis .page-wrapper.m-vzor::before,.lenis .footer-reveal .m-podklad::before{content:"";position:fixed;inset:0 0 auto;height:calc(100vh + 960px);pointer-events:none;
-    background:url(foto/v14/textura-vrstevnice.svg) 0 0/960px 960px repeat;opacity:.67;will-change:transform;
+    background:url(foto/v14/textura-vrstevnice-podklad.svg) 0 0/960px 960px repeat;opacity:1;will-change:transform;
     animation:m-vrstevnice linear 60 both;animation-timeline:scroll(root);animation-range:0px 57600px}
   .lenis .footer-reveal .m-vzor .main-wrapper{background:none}
-  .lenis .footer-reveal .m-podklad{position:absolute;inset:0;z-index:-1;clip-path:inset(0);pointer-events:none;background:var(--_primitives---ground--100,var(--neutral--ground-100))}
+  .lenis .footer-reveal .m-podklad{position:absolute;inset:0;z-index:-3;clip-path:inset(0);pointer-events:none;background:var(--_primitives---ground--100,var(--neutral--ground-100))}
 }}
 
 /* Metr za kartou Proč jsme jiní se při posouvání protahuje po své ose (první náhled 23. 12., Vašek 26. 12. ho chce zpátky). Obrázek vkládá pohyb.js. */
 .section_proc.is-metr{overflow-x:clip}
 .section_proc.is-metr::before{content:none}
 .m-metr{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.m-metr img{position:absolute;left:50%;top:58%;width:2600px;height:900px;max-width:none;margin:-522px 0 0 -1300px;will-change:transform}
+/* jen samotný pás (3200 × 136 px) natočený o −11°, ne celá průhledná plocha 2600 × 900 */
+.m-metr img{position:absolute;left:50%;top:58%;width:3200px;height:136px;max-width:none;margin:-140px 0 0 -1600px;will-change:transform}
 @media (max-width:991px){.m-metr{display:none}}
 
 /* ---- text-wrap položek CMS ---- */

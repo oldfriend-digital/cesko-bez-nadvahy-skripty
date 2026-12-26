@@ -144,13 +144,13 @@
   if (lide) ScrollTrigger.create({ trigger: hero, start: 0, end: 'bottom top', onUpdate: st => { lide.style.transform = st.progress && !MOBIL.matches ? `translate3d(0,${(90 * st.progress).toFixed(2)}px,0)` : ''; } });
 
   // Metr za kartou Proč jsme jiní se protahuje po své ose (−11°), uprostřed cesty leží tam, kde bez pohybu. Jen počítač; adresy obrázku má v8.css.
-  const proc = $('.section_proc'), metr = proc && innerWidth > 991 && innerWidth <= 1920 && [...getComputedStyle(proc, '::before').backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1]);
+  const proc = $('.section_proc'), metr = proc && innerWidth > 991 && innerWidth <= 1920 && [...getComputedStyle(proc, '::before').backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1].replace('textura-metr', 'metr-pas'));
   if (metr && metr.length) {
-    const box = document.createElement('div'), img = new Image(2600, 900), d = 150, t = Math.tan(11 * Math.PI / 180);
+    const box = document.createElement('div'), img = new Image(3200, 136), d = 150, t = Math.tan(11 * Math.PI / 180);
     box.className = 'm-metr'; box.setAttribute('aria-hidden', 'true'); img.alt = ''; img.decoding = 'async';
     if (metr[1]) img.srcset = `${metr[0]} 1x, ${metr[1]} 2x`; img.src = metr[0];
     box.append(img); proc.prepend(box); proc.classList.add('is-metr');
-    gsap.fromTo(img, { x: d, y: -d * t }, { x: -d, y: d * t, ease: 'none', scrollTrigger: { trigger: proc, start: 'top bottom', end: 'bottom top', scrub: .6 } });
+    gsap.fromTo(img, { rotation: -11, x: d, y: -d * t }, { rotation: -11, x: -d, y: d * t, ease: 'none', scrollTrigger: { trigger: proc, start: 'top bottom', end: 'bottom top', scrub: .6 } });
   }
 
   if (!MOBIL.matches) {
