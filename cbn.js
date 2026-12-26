@@ -426,10 +426,13 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     poMestech(inRegion(oblastSlug)).filter(m => m.cards.length > 1).forEach(m => {
       const mine = tiles.filter(t => m.cards.some(c => c.dataset.slug === t.dataset.slug)); if (!mine.length) return;
       const li = document.createElement('li'); li.className = 'poradna-tile is-mesto';
-      li.innerHTML = '<p class="text-size-small text-color-muted"></p><h3 class="heading-style-h4"><a></a></h3><p class="text-size-small text-color-muted"></p><div class="button-group"><a class="button is-secondary is-small">Vybrat poradnu</a></div>';
-      const [a, b] = li.querySelectorAll('p');
-      a.textContent = `${mine.length}\u00a0${word(mine.length)}`; li.querySelector('h3 a').textContent = m.mesto;
-      b.textContent = mine.map(t => t.dataset.tile).join(', ');
+      li.innerHTML = '<p class="text-size-small text-color-muted"></p><h3 class="heading-style-h4"><a></a></h3><div class="button-group"><a class="button is-secondary is-small">Vybrat poradnu</a></div>';
+      li.querySelector('p').textContent = `${mine.length}\u00a0${word(mine.length)}`; li.querySelector('h3 a').textContent = m.mesto;
+      mine.forEach(t => { // název a ulice každé poradny, ať je vidět, z čeho se vybírá
+        const p = document.createElement('p'), u = document.createElement('span'), c = m.cards.find(x => x.dataset.slug === t.dataset.slug);
+        p.className = 'text-size-small'; u.className = 'text-color-muted'; u.textContent = ((c.querySelector('.mega_card-text small') || {}).textContent || '').trim();
+        p.append(t.dataset.tile, document.createElement('br'), u); li.querySelector('.button-group').before(p);
+      });
       li.querySelectorAll('a').forEach(x => { x.href = m.href; });
       mine[0].before(li); mine.forEach(t => t.remove());
     });
