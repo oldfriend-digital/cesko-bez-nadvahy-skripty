@@ -1150,9 +1150,9 @@ const formPhone = (form, p) => {
 // testy šířek) dostane rovnou konečný stav, jinak by snímek celé stránky zachytil obsah v půlce odkrytí.
 (() => {
   if (STILL || navigator.webdriver || !('IntersectionObserver' in window)) return;
-  const ONE = '.sh,.why-strip,.map_component,.voices_big,.voices_notes,.voices_answer,.price,.founder_photo,.founder_note,.faq_cta,.zaver_panel,.where_text,.where_map,.thera_main,.thera_photo,.about-story,.about-aim,.about-cta,.contact_main,.company_item,.pick_grid';
-  const ROW = '.howto_step,.band .story_item,.faq_item,.poradna-tile,.crew_pair,.gallery_item,.about-how>li';
-  const all = $$('main section').filter(s => !s.matches('.section_hero,.section_page-hero')).flatMap(s => $$(ONE + ',' + ROW, s)).filter(el => !el.matches('.m-on')); // m-on: o ten prvek se stará pohyb.js
+  const ONE = '.sh,.why-strip,.map_component,.voices_big,.voices_notes,.voices_answer,.price,.founder_photo,.founder_note,.faq_cta,.zaver_panel,.where_text,.where_map,.thera_main,.thera_photo,.about-story,.about-aim,.about-cta,.k3t1_note,.prepare,.company_item';
+  const ROW = '.k3j2_strip>.howto_media,.k3j2_step,.story_item,.k3t1_lead,.k3t1_cell,.team-grid_item,.contact_group,.pick_group,.faq_item,.poradna-tile,.gallery_item,.about-how>li,.next_steps>li';
+  const all = $$('main section').filter(s => !s.matches('.section_hero,.section_page-hero')).flatMap(s => $$(ONE + ',' + ROW, s)).concat($$('.page-hero_below .next_steps>li')).filter(el => !el.matches('.m-on')); // m-on: o ten prvek se stará pohyb.js
   const set = new Set(all), h = innerHeight;
   const els = all.filter(el => { for (let p = el.parentElement; p; p = p.parentElement) if (set.has(p)) return false; return el.getBoundingClientRect().top > h; });
   const done = el => { el.classList.remove('rv', 'is-in'); el.style.removeProperty('--i'); };

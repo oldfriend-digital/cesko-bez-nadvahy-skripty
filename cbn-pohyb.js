@@ -124,7 +124,8 @@
   const uvod = $('.section_hero,.section_page-hero,.section_about-hero');
   if (uvod && ceka && !MOBIL.matches) {
     const foto = $$('.hero_people,.page-hero_figure', uvod), h = $('h1', uvod);
-    const zbytek = $$('.hero_lead,.hero_finder,.hero-data,.page-hero_crumb,.page-hero_copy>:not(h1),.page-hero_more,.page-hero_aside,.page-hero_below,.sh_side', uvod).filter(e => !e.contains(h));
+    const zbytek = $$('.hero_lead,.hero_finder,.hero-data,.page-hero_crumb,.page-hero_copy>:not(h1),.page-hero_more,.page-hero_aside,.page-hero_below,.sh_side', uvod).filter(e => !e.contains(h))
+      .concat($$('.section_page-hero.is-simple+section :is(.contact_side,.contact_main,.pick_grid)').filter(e => !pod(e))); // Kontakt a Objednat: krátký úvod, pod ním je hned obsah
     const start = () => {
       if (!root.classList.contains('m-ceka')) return;
       if (performance.now() - (window.cbnCeka || 0) > 1900) { root.classList.remove('m-ceka'); return; } // pojistka už úvod ukázala
@@ -143,6 +144,26 @@
   const hero = $('.hero_panel'), lide = hero && $('.hero_people', hero);
   if (lide) ScrollTrigger.create({ trigger: hero, start: 0, end: 'bottom top', onUpdate: st => { lide.style.transform = st.progress && !MOBIL.matches ? `translate3d(0,${(90 * st.progress).toFixed(2)}px,0)` : ''; } });
 
+  // Totéž na podstránkách: terapeut v úvodu kraje, města a poradny. Posouvají se obrázky v rámečku, ten je dole ořízne, ať nevyjedou z modré plochy.
+  const figura = $('.page-hero_figure'), postavy = figura ? $$('img', figura) : [];
+  if (postavy.length) {
+    figura.classList.add('m-figura');
+    ScrollTrigger.create({ trigger: figura.closest('section'), start: 0, end: 'bottom top', onUpdate: st => postavy.forEach(i => { i.style.transform = st.progress && !MOBIL.matches ? `translate3d(0,${(90 * st.progress).toFixed(2)}px,0)` : ''; }) });
+  }
+
+  // Časová osa kroků (Jak to probíhá, Co vás čeká): linka se kreslí podle posunu a tečky se rozsvěcují, jak k nim dojede.
+  if (!MOBIL.matches) $$('.k3j2_axis').filter(pod).forEach(o => {
+    const kroky = $$('.k3j2_step', o), svisle = getComputedStyle(o).gridTemplateColumns.trim().split(' ').length < 2, v = { p: 0 };
+    o.classList.add('m-osa'); o.classList.toggle('je-svisle', svisle);
+    gsap.to(v, { p: 1, ease: 'none', scrollTrigger: { trigger: o, start: svisle ? 'top 75%' : 'top 88%', end: svisle ? 'bottom 60%' : 'top 45%', scrub: .6 },
+      onUpdate: () => { o.style.setProperty('--osa', v.p.toFixed(4)); kroky.forEach(k => k.classList.toggle('m-krok', v.p > 0 && v.p >= (svisle ? k.offsetTop / o.offsetHeight : k.offsetLeft / o.offsetWidth) - .005)); } });
+  });
+  // Osa na Děkujeme: je vidět skoro celá hned, proto se linky mezi ikonami nakreslí jednou, shora dolů.
+  if (!MOBIL.matches) $$('.next_steps').forEach(o => {
+    o.classList.add('m-kroky');
+    ScrollTrigger.create({ trigger: o, start: 'top 88%', once: true, onEnter: () => o.classList.add('je-tu') });
+  });
+
   // Metr za kartou Proč jsme jiní se protahuje po své ose (−11°), uprostřed cesty leží tam, kde bez pohybu. Jen počítač; adresy obrázku má v8.css.
   const proc = $('.section_proc'), metr = proc && innerWidth > 991 && innerWidth <= 1920 && [...getComputedStyle(proc, '::before').backgroundImage.matchAll(/url\("?([^")]+)"?\)/g)].map(m => m[1].replace('textura-metr', 'metr-pas'));
   if (metr && metr.length) {
@@ -157,10 +178,11 @@
     // Nadpisy sekcí vyjedou po řádcích, štítek a text vedle nich se objeví. Na mobilu je nechá v8.js jen objevit.
     $$('main section .sh').filter(sh => pod(sh) && $('h2', sh)).forEach(sh => {
       const h = $('h2', sh), zbytek = $$('.sh_label,.sh_lead,.sh_side', sh), vse = [h, ...zbytek];
-      beru(sh); gsap.set(vse, { opacity: 0 });
+      beru(sh); sh.classList.add('m-stitek'); gsap.set(vse, { opacity: 0 });
       ScrollTrigger.create({ trigger: sh, start: 'top 88%', once: true, onEnter: () => {
         const s = radky(h), tl = osa({ onComplete: () => { if (s) s.revert(); gsap.set(vse, { clearProps: 'opacity' }); hraje.delete(tl); } });
         if (s) tl.set(h, { opacity: 1 }, 0).from(s.lines, { yPercent: 115, stagger: .1 }, 0); else tl.to(h, { opacity: 1 }, 0);
+        sh.classList.add('je-tu'); // krátká linka u štítku se natáhne (pohyb.css)
         if (zbytek.length) tl.to(zbytek, { opacity: 1, duration: MALY, stagger: .08 }, .2);
       } });
     });

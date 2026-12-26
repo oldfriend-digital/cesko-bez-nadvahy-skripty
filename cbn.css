@@ -2465,6 +2465,13 @@ span.crew_place a:hover{color:#fff}
 .mega .mega_pane-head{display:none}
 .mega .mega_map{margin-top:16px}
 }
+.section_page-hero[data-mesto] .breadcrumb{margin-bottom:var(--_layout---spacing--medium)}
+.section_page-hero[data-mesto]+section>.padding-global>.container-large>.padding-section-small{padding-top:var(--_layout---spacing--xx-large)}
+.section_vyber[data-mesto] .poradna-grid:not(:has(>:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr));max-width:56rem}
+@media (max-width:767px){
+.section_vyber[data-mesto] .poradna-grid:not(:has(>:nth-child(3))){grid-template-columns:1fr}
+}
+button.map_row{width:calc(100% + 24px);text-align:left;font:inherit;color:inherit}
 
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none}
@@ -2670,12 +2677,14 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 /* Mobil: fotka stojí, nadpis se jen objeví a za ním zbytek. Čistě v CSS, na knihovny se nečeká. */
 @media (max-width:767px){
   .m-ceka :is(.section_hero,.section_page-hero,.section_about-hero) :is(.hero_lead,.hero_finder,.hero-data,.page-hero_crumb,.page-hero_copy>:not(h1),.page-hero_more,.page-hero_aside,.page-hero_below,.sh_side){animation:m-objev .3s cubic-bezier(.165,.84,.44,1) .3s backwards}
+  .m-ceka .section_page-hero.is-simple+section :is(.contact_side,.contact_main,.pick_grid){animation:m-objev .3s cubic-bezier(.165,.84,.44,1) .5s backwards}
   .m-ceka :is(.section_hero,.section_page-hero,.section_about-hero) h1{animation:m-objev .8s cubic-bezier(.165,.84,.44,1) backwards}
 }
 @keyframes m-objev{from{opacity:0}}
 @media (min-width:768px){
   .m-ceka :is(.hero_people,.page-hero_figure){animation:m-pojistka 2s step-end backwards}
   .m-ceka :is(.section_hero,.section_page-hero,.section_about-hero) :is(h1,.hero_lead,.hero_finder,.hero-data,.page-hero_crumb,.page-hero_copy>:not(h1),.page-hero_more,.page-hero_aside,.page-hero_below,.sh_side){animation:m-pojistka 2s step-end backwards}
+  .m-ceka .section_page-hero.is-simple+section :is(.contact_side,.contact_main,.pick_grid){animation:m-pojistka 2s step-end backwards}
 }
 @keyframes m-pojistka{from{opacity:0}}
 /* Řádky nadpisu v masce: rezerva na háčky a spodní dotahy písmen (jen spodní okraj, sousední záporné okraje by se slily) */
@@ -2690,6 +2699,20 @@ html[data-lista="otevrena"] .footer_component{padding-bottom:calc(var(--cookies-
 .howto_card.chip-wait.chip-in :is(.howto_meals li,.howto_chip){transition:opacity .3s var(--m-ease) calc(var(--d) + .35s + var(--j,3) * .14s),translate .3s var(--m-ease) calc(var(--d) + .35s + var(--j,3) * .14s)}
 /* Mobil: nic se neposouvá, obsah se jen objeví */
 @media (max-width:767px){.rv{translate:none!important}.howto_card.chip-wait{translate:none;scale:1}.howto_card.chip-wait :is(.howto_meals li,.howto_chip){translate:none}.howto_card.chip-wait .howto_bars i::after{transform:none}}
+
+/* Kreslené linky (Vašek 26. 12.: „sem tam v prototypu viděl animovanou i třeba linku u tý timeline, teď už to nevidím“). Třídy dává pohyb.js, na mobilu ne. */
+.m-osa::after{content:"";position:absolute;left:0;right:0;top:5px;height:2px;margin-top:-.5px;background:var(--_primitives---blue--500,var(--brand--blue-500));transform:scaleX(var(--osa,0));transform-origin:0 50%;will-change:transform}
+.m-osa.je-svisle::after{left:5px;right:auto;top:6px;bottom:6px;width:2px;height:auto;margin:0 0 0 -.5px;transform:scaleY(var(--osa,0));transform-origin:50% 0}
+.m-osa .k3j2_step{z-index:1}
+.m-osa .k3j2_step::before{transition:transform .3s var(--m-ease),background-color .3s;transform:scale(.6);background:var(--_primitives---ground--300,#c3cbe2)}
+.m-osa .k3j2_step.m-krok::before{transform:none;background:var(--_primitives---blue--500,var(--brand--blue-500))}
+.m-kroky li:not(:last-child)::before{transform:scaleY(0);transform-origin:50% 0}
+.m-kroky.je-tu li:not(:last-child)::before{transform:none;transition:transform .8s var(--m-ease) .3s}
+.m-kroky.je-tu li:nth-child(2)::before{transition-delay:.9s}
+.m-stitek .sh_label::before{transform:scaleX(0);transform-origin:0 50%}
+.m-stitek.je-tu .sh_label::before{transform:none;transition:transform .3s var(--m-ease) .3s}
+.m-figura{clip-path:inset(-60% -60% 0)}
+@media print{.m-osa::after{transform:none}.m-osa .k3j2_step::before,.m-kroky li::before,.m-stitek .sh_label::before{transform:none!important}}
 
 /* Podklad při plynulém posouvání (Vašek 26. 12.: „furt se to trhá na hp v oblasti mapy a pak i tady u sekce“).
    Vrstevnice přes celou stránku musel prohlížeč při každém posunu kreslit znovu. Teď je to jedna vrstva o velikosti okna, kterou jen posouvá
