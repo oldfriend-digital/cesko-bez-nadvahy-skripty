@@ -2586,6 +2586,18 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
 .why-strip_person.is-group{filter:none;border-image:url(foto/proc-tym-stin.avif) 128 0 0 128 fill/64px 0 0 64px/64px 0 0 64px}
 @media (max-width:1199px){.why-strip_person.is-group{border-image-source:url(foto/proc-tym-stin-maly.avif)}}
 
+/* Menu Poradny na telefonu (Vašek 26. 12.: „menu návrh vpravo super“): bez bílého boxu a stínu, řádky na prst, šipka u každého kraje.
+   Bez odkazu „Stránka kraje“: na stránku kraje vede druhé klepnutí na rozbalený kraj. */
+@media (max-width:767px){
+  .navbar_item .mega{background:none;box-shadow:0 1px 0 var(--_theme---border--primary) inset}
+  .mega .mega_row{min-height:44px;padding-block:11px}
+  .mega .mega_row>svg{opacity:1;transform:none}
+  .mega .mega_row.is-active>svg{transform:rotate(90deg)}
+  .mega .mega_pane{padding-top:12px}
+  .mega .mega_pane-head{display:none}
+  .mega .mega_map{margin-top:16px}
+}
+
 /* ---- webflow/cookies.css ---- */
 /* Cookie lišta (OFS postup ofs-cookies 0.1.0): karta vpravo dole s logem, obsah přímo na ploše. Vidět jen s třídou is-open
    (dává ji cookies.js), protože atribut hidden Webflow při publikaci zahodí; bez JS se neukáže. Barvy jsou jen proměnné webu.
