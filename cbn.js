@@ -43,7 +43,8 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   const inRegion = rid => cards.filter(c => c.dataset.oblast === rid);
   // Kraj → město → poradna (Vašek 26. 12. 2026). Město (v Praze městská část) = Místo poradny bez čtvrti („Praha 8 – Kobylisy“ → „Praha 8“).
   // Stránku /mesto/{slug} má jen město s víc než jednou poradnou: položku kolekce Města zakládá a ruší správa podle stejného pravidla
-  // (sprava/src/lib/mesta.ts). Kde je poradna jediná, vede odkaz rovnou na ni.
+  // (sprava/src/lib/mesta.ts). Vašek 27. 12. 2026: kraj, menu, seznam i mapa vypisují rovnou jednotlivé poradny, stránka města je
+  // cíl reklamy a z webu na ni vedou jen drobečky poradny.
   const mestoZ = misto => (misto || '').split(/\s+[–-]\s+/)[0].trim();
   const slugify = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const mistoKarty = c => ((c.querySelector('.mega_card-text b') || {}).textContent || '').trim();
@@ -52,6 +53,14 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     list.forEach(c => { const mesto = mestoZ(mistoKarty(c)), slug = slugify(mesto) || c.dataset.slug;
       if (!m.has(slug)) m.set(slug, { mesto, slug, href: '/mesto/' + slug, cards: [] }); m.get(slug).cards.push(c); });
     return [...m.values()];
+  };
+  // Odkazy na poradny popsané městem: dvě ve stejném městě dostanou název poradny
+  const rozlisStejnaMesta = links => {
+    const mesta = links.map(a => mestoZ(a.textContent));
+    links.forEach((a, i) => {
+      const c = mesta.filter(m => m === mesta[i]).length > 1 && cards.find(x => x.getAttribute('href') === a.getAttribute('href'));
+      if (c) a.textContent = c.querySelector('.mega_card-text > span').textContent.trim();
+    });
   };
   // Praha podle čísla obvodu (Praha 1, 4, 6 …), ostatní kraje v pořadí z CMS
   const podleObvodu = (list, misto) => {
@@ -82,18 +91,7 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   const panes = $$('.mega_pane[data-pane]');
   panes.forEach((pane, i) => {
     const rid = pane.dataset.pane, list = pane.querySelector('.mega_cards'), mine = inRegion(rid), n = mine.length;
-    poMestech(mine).forEach(m => {
-      let c = m.cards[0];
-      if (m.cards.length > 1) { // jedna karta za město, vede na rozcestník města
-        c = c.cloneNode(true); [...c.attributes].forEach(a => { if (a.name.startsWith('data-')) c.removeAttribute(a.name); });
-        c.href = m.href;
-        const t = c.querySelector('.mega_card-text');
-        t.querySelector('b').textContent = m.mesto; t.querySelector(':scope > span').textContent = `${m.cards.length} ${word(m.cards.length)}`;
-        const s = t.querySelector('small'); if (s) s.textContent = 'Vybrat poradnu';
-        m.cards.forEach(x => x.remove());
-      }
-      const li = document.createElement('li'); li.appendChild(c); list.appendChild(li);
-    });
+    mine.forEach(c => { const li = document.createElement('li'); li.appendChild(c); list.appendChild(li); });
     const title = pane.querySelector('.mega_pane-title');
     if (title && !title.querySelector('span')) { const s = document.createElement('span'); s.textContent = `${n} ${word(n)}`; title.appendChild(s); }
     pane.id = 'mega-' + rid;
@@ -121,12 +119,12 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     const mine = inRegion(head.dataset.pane), n = mine.length, cnt = head.querySelector('.pick_count');
     if (cnt) cnt.textContent = `${n}\u00a0${word(n)}`;
     let at = head;
-    poMestech(mine).forEach(m => {
-      const vic = m.cards.length > 1, c = m.cards[0], t = c.querySelector('.mega_card-text'), a = document.createElement('a');
-      a.className = 'pick_row'; a.href = vic ? m.href : c.getAttribute('href');
+    mine.forEach(c => {
+      const t = c.querySelector('.mega_card-text'), a = document.createElement('a');
+      a.className = 'pick_row'; a.href = c.getAttribute('href');
       a.innerHTML = `<span class="pick_text"><b></b><span class="pick_name"></span></span><span class="pick_go" aria-hidden="true">${ARROW}</span>`;
-      a.querySelector('b').textContent = vic ? m.mesto : t.querySelector('b').textContent.trim();
-      a.querySelector('.pick_name').textContent = vic ? `${m.cards.length}\u00a0${word(m.cards.length)}` : t.querySelector(':scope > span').textContent.trim();
+      a.querySelector('b').textContent = t.querySelector('b').textContent.trim();
+      a.querySelector('.pick_name').textContent = t.querySelector(':scope > span').textContent.trim();
       at.after(a); at = a;
     });
   });
@@ -242,26 +240,17 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     links.forEach(a => { if (a.getAttribute('href') === '#') { const c = cards.find(c => (c.querySelector('.mega_card-text b') || {}).textContent?.trim() === a.textContent.trim()); if (c) a.setAttribute('href', c.getAttribute('href')); } });
     if (lbl) lbl.textContent = links.length === 1 ? 'Poradna' : 'Poradny';
     // Dvě poradny v jednom městě: „Brno, Brno“ nic neříká, proto názvy poraden
-    const mesta = links.map(a => mestoZ(a.textContent));
-    links.forEach((a, i) => {
-      const c = mesta.filter(m => m === mesta[i]).length > 1 && cards.find(x => x.getAttribute('href') === a.getAttribute('href'));
-      if (c) a.textContent = c.querySelector('.mega_card-text > span').textContent.trim();
-    });
+    rozlisStejnaMesta(links);
     links.forEach((a, i) => {
       let el = a;
       if (a.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '')) { el = document.createElement('span'); el.textContent = a.textContent; a.replaceWith(el); }
       if (i) el.before(document.createTextNode(', '));
     });
   });
-  // Terapeuti na úvodu: dvě poradny v jednom městě = jeden odkaz na rozcestník města
+  // Terapeuti na úvodu: dvě poradny v jednom městě („Brno · Brno“) se rozliší názvem poradny
   $$('.crew_place').forEach(p => {
-    const byl = new Map();
-    $$('a', p).forEach(a => {
-      const m = mestoZ(a.textContent), prvni = byl.get(m);
-      if (!prvni) { byl.set(m, a); return; }
-      prvni.textContent = m; prvni.href = '/mesto/' + slugify(m);
-      (a.closest('.w-dyn-item') || a).remove();
-    });
+    const links = $$('a', p); rozlisStejnaMesta(links);
+    links.forEach((a, i) => { if (i) a.before(document.createTextNode('·')); });
   });
   // Adresa a údaje „Kde nás najdete“: prázdná pole z CMS se neukazují
   $$('[data-patro]').forEach(s => { if (!s.textContent.trim()) { const br = s.previousElementSibling; if (br && br.matches('br')) br.remove(); s.remove(); } });
@@ -331,11 +320,10 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   if (oblastSlug && inRegion(oblastSlug).length > 1) $$('.section_page-hero p').forEach(p => {
     if (/^Poradna je\s/.test(p.textContent.trim())) p.textContent = 'Poradny najdete většinou přímo v poliklinikách. Vyberte tu, kam to máte nejblíž, a\u00a0my\u00a0se vám ozveme.';
   });
-  // Stránka města (/mesto/{slug}): z listu všech poraden zůstanou jen poradny města, v pořadí z CMS
+  // Stránka města (/mesto/{slug}) je stejná jako stránka kraje: z listu všech poraden zůstanou jen poradny města, v pořadí z CMS
   const mestoSlug = (location.pathname.match(/^\/mesto\/([^/]+)/) || [])[1];
   if (mestoSlug) {
     $$('.section_vyber .poradna-tile[data-misto]').forEach(t => { if (slugify(mestoZ(t.dataset.misto)) !== mestoSlug || (rid && t.dataset.oblast !== rid)) t.remove(); });
-    $$('.section_vyber a[data-hash]').forEach(a => { const t = a.closest('[data-slug]'); if (t) a.setAttribute('href', '/poradna/' + t.dataset.slug + '#' + a.dataset.hash); });
   }
   $$('.poradna-tile').forEach(t => {
     // Fotka vchodu z CMS. Dokud ji nemají všechny poradny v mřížce, fotky se neukazují (.poradna-grid:has(.photo-slot) ve v8.css)
@@ -418,25 +406,6 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     }
     const vse = other && other.querySelector('b + span'); if (vse && cards.length) vse.textContent = `Všech ${cards.length}\u00a0${word(cards.length)} v\u00a0Česku`;
   });
-
-  // Stránka kraje: město s víc poradnami jako jedna dlaždice na rozcestník města (až tady, výběr ve formuláři a terapeuti
-  // v hlavičce se skládají z dlaždic jednotlivých poraden)
-  if (oblastSlug) {
-    const tiles = $$('.section_vyber .poradna-tile[data-slug]');
-    poMestech(inRegion(oblastSlug)).filter(m => m.cards.length > 1).forEach(m => {
-      const mine = tiles.filter(t => m.cards.some(c => c.dataset.slug === t.dataset.slug)); if (!mine.length) return;
-      const li = document.createElement('li'); li.className = 'poradna-tile is-mesto';
-      li.innerHTML = '<p class="text-size-small text-color-muted"></p><h3 class="heading-style-h4"><a></a></h3><div class="button-group"><a class="button is-secondary is-small">Vybrat poradnu</a></div>';
-      li.querySelector('p').textContent = `${mine.length}\u00a0${word(mine.length)}`; li.querySelector('h3 a').textContent = m.mesto;
-      mine.forEach(t => { // název a ulice každé poradny, ať je vidět, z čeho se vybírá
-        const p = document.createElement('p'), u = document.createElement('span'), c = m.cards.find(x => x.dataset.slug === t.dataset.slug);
-        p.className = 'text-size-small'; u.className = 'text-color-muted'; u.textContent = ((c.querySelector('.mega_card-text small') || {}).textContent || '').trim();
-        p.append(t.dataset.tile, document.createElement('br'), u); li.querySelector('.button-group').before(p);
-      });
-      li.querySelectorAll('a').forEach(x => { x.href = m.href; });
-      mine[0].before(li); mine.forEach(t => t.remove());
-    });
-  }
 
   // ---- O nás: tým z CMS (Terapeuti se „Zobrazit v týmu“) a tváře u výzvy ----
   // Jméno vede na poradnu, jen když terapeut pracuje v jediné (skrytý list [data-team-poradny] má limit 2).
@@ -631,15 +600,10 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   R.forEach(r => { r.items = r.list.map(([n, a, lat, lon]) => { const o = { n, a, lat, lon, r }; ALL.push(o); return o; });
     r.c = [r.items.reduce((s, o) => s + o.lon, 0) / r.items.length, r.items.reduce((s, o) => s + o.lat, 0) / r.items.length]; });
   const word = n => n === 1 ? 'poradna' : n < 5 ? 'poradny' : 'poraden';
-  // Město poradny (v Praze městská část) z CBN_PORADNY. Vašek 26. 12.: „když přijdu do kraje a bude tam město, kde jsou dvě poradny, tak se rozklikávám dál“.
-  const mestoPoradny = o => ((window.CBN_PORADNY || []).find(x => x.name === o.n && x.rid === o.r.id) || {}).mesto || o.n;
-  ALL.forEach(o => { o.m = mestoPoradny(o); });
-  const poMestech = r => [...r.items.reduce((g, o) => g.set(o.m, [...(g.get(o.m) || []), o]), new Map())]; // [[město, [poradny]]], pořadí jako v kraji
-  const vMeste = () => { const r = R.find(x => x.id === S.act); return S.town ? r.items.filter(o => o.m === S.town) : r.items; };
   const CZ = [[12.09, 48.55], [18.86, 51.06]];
   // Režimy: bez výběru = kraje s počtem · kraj = poradny kraje · hledání (PSČ, místo, poloha) = všechny poradny podle vzdálenosti
   // Vašek 1. 12.: „chci vidět, že to ví, že jsem ve Vysokém újezdu a vyjede mi to seznam ordinací podle vzdálenosti … nezajímá mě už vlastně kraj - jenom jako info v adrese“
-  const S = { act: null, town: null, foc: null, you: null, place: null, sel: null, all: false };
+  const S = { act: null, foc: null, you: null, place: null, sel: null, all: false };
   const byDist = () => [...ALL].sort((a, b) => a.d - b.d);
   const ordered = r => S.you ? [...r.items].sort((a, b) => a.d - b.d) : r.items;
   const ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -660,7 +624,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
     el.addEventListener('click', e => { e.stopPropagation(); pick(r.id); });
     return { r, mk: new GL.Marker({ element: el }).setLngLat(r.c) }; });
   let pinMk = [], youMk = null;
-  const pins = () => S.you ? ALL : S.act ? vMeste() : [];
+  const pins = () => S.you ? ALL : S.act ? R.find(r => r.id === S.act).items : [];
   const drawMarkers = () => {
     regionMk.forEach(({ r, mk }) => { if (S.you || r.id === S.act) mk.remove(); else mk.addTo(map); });
     pinMk.forEach(m => m.remove()); pinMk = [];
@@ -677,7 +641,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   const fly = () => {
     const opt = { padding: pad(70), duration: STILL ? 0 : 900, maxZoom: 12 };
     if (!S.act && !S.you) { map.fitBounds(CZ, { ...opt, padding: pad(40) }); return; }
-    const pts = S.you ? [[S.you[1], S.you[0]], ...byDist().slice(0, 3).map(o => [o.lon, o.lat])] : vMeste().map(o => [o.lon, o.lat]);
+    const pts = S.you ? [[S.you[1], S.you[0]], ...byDist().slice(0, 3).map(o => [o.lon, o.lat])] : R.find(r => r.id === S.act).items.map(o => [o.lon, o.lat]);
     const b = pts.reduce((b, p) => b.extend(p), new GL.LngLatBounds(pts[0], pts[0])); map.fitBounds(b, opt);
   };
 
@@ -687,8 +651,6 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   const fromTxt = () => { const n = S.place?.name; if (!n || n === 'vaše poloha') return 'vaší polohy'; const g = window.CBN_CASE.gen(n); return g || `místa ${n}`; };
   const toTxt = () => { const n = S.place?.name; if (!n || n === 'vaše poloha') return 'vaší poloze'; const d = window.CBN_CASE.dat(n); return d ? `k ${d}` : `k místu ${n}`; };
   const card = o => `<article class="map_row${S.foc === o ? ' is-active' : ''}" data-k="${ALL.indexOf(o)}" tabindex="0"><span class="map_row_name">${o.n}</span><span class="map_row_addr">${o.a}${S.you ? ` · ${o.r.name}` : ''}</span>${S.you ? `<span class="map_row_dist">${kmTxt(o.d)}</span>` : ''}</article>`;
-  // město s víc poradnami: jeden řádek s počtem, klik ukáže jen poradny města
-  const townRow = (m, xs) => `<button type="button" class="map_row is-mesto" data-town="${m}"><span class="map_row_name">${m}</span><span class="map_row_addr">${xs.map(o => o.n).join(', ')}</span><span class="map_row_dist">${xs.length} ${word(xs.length)}</span></button>`;
   const X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   // horní lišta karty: o krok zpět (popisek říká kam) a zrušit celé hledání
   const bar = (back, cancel) => `<div class="map_bar">${back ? `<button type="button" class="map_back" data-back>${BACK}<span>${back}</span></button>` : '<span></span>'}${cancel ? `<button type="button" class="map_cancel" data-cancel>Zrušit${X}</button>` : ''}</div>`;
@@ -697,7 +659,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
     if (panel) panel.classList.toggle('is-result', !!(S.you || S.act || S.sel));
     if (S.sel) { // klik na tečku nebo řádek: jen vybraná poradna
       const o = S.sel, rr = S.act && R.find(x => x.id === S.act);
-      list.innerHTML = bar(S.you ? `Nejblíž ${toTxt()}` : S.town ? S.town : rr ? `${rr.name}: ${rr.items.length} ${word(rr.items.length)}` : 'Všechny kraje', !!(S.you || S.act))
+      list.innerHTML = bar(S.you ? `Nejblíž ${toTxt()}` : rr ? `${rr.name}: ${rr.items.length} ${word(rr.items.length)}` : 'Všechny kraje', !!(S.you || S.act))
         + `<div class="map_pick"><h3 class="heading-style-h4">${o.n}</h3><p class="map_pick_addr">${o.a}</p>${S.you ? `<p class="map_pick_dist">${kmTxt(o.d)} od ${fromTxt()}</p>` : ''}<a class="button" href="${((window.CBN_PORADNY || []).find(x => x.name === o.n) || {}).href || HREF}">Pokračovat k objednání${ARROW}</a><p class="map_pick_hint">Kontakt vyplníte až na stránce poradny.</p></div>`;
       list.querySelector('[data-back]').addEventListener('click', () => { S.sel = null; drawMarkers(); drawList(); scrollCard(o); });
       list.querySelector('[data-cancel]')?.addEventListener('click', clear);
@@ -714,24 +676,21 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
       list.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => pick(b.dataset.r)));
       return;
     } else {
-      const r = R.find(x => x.id === S.act), xs = vMeste(), n = xs.length;
-      const rows = S.town ? xs.map(card) : poMestech(r).map(([m, o]) => o.length > 1 ? townRow(m, o) : card(o[0]));
-      list.innerHTML = bar(S.town ? r.name : 'Všechny kraje', false) + `<div class="map_head"><h3 class="heading-style-h4">${S.town || r.name}</h3><p class="text-size-small text-color-muted">${n} ${word(n)}</p></div><div class="map_rows">${rows.join('')}</div>`;
-      list.querySelector('[data-back]').addEventListener('click', () => { if (S.town) town(null); else pick(null); });
-      list.querySelectorAll('[data-town]').forEach(b => b.addEventListener('click', () => town(b.dataset.town)));
+      const r = R.find(x => x.id === S.act), n = r.items.length;
+      list.innerHTML = bar('Všechny kraje', false) + `<div class="map_head"><h3 class="heading-style-h4">${r.name}</h3><p class="text-size-small text-color-muted">${n} ${word(n)}</p></div><div class="map_rows">${r.items.map(card).join('')}</div>`;
+      list.querySelector('[data-back]').addEventListener('click', () => pick(null));
     }
     list.querySelectorAll('.map_row[data-k]').forEach(c => { c.addEventListener('pointerenter', () => focus(ALL[c.dataset.k])); c.addEventListener('click', () => select(ALL[c.dataset.k])); c.addEventListener('keydown', e => { if (e.key === 'Enter') select(ALL[c.dataset.k]); }); });
     list.scrollTop = 0;
   };
   const render = () => { drawMarkers(); drawList(); fly(); emit(); };
-  const town = m => { S.town = m; S.sel = null; S.foc = vMeste()[0]; render(); };
-  const pick = id => { S.act = id; S.town = null; S.sel = null; S.all = false; S.you = null; S.place = null; S.foc = id ? R.find(r => r.id === id).items[0] : null; render(); if (out) out.innerHTML = ''; };
-  const clear = () => { S.you = null; S.place = null; S.act = null; S.town = null; S.foc = null; S.sel = null; render(); if (out) out.innerHTML = ''; document.querySelectorAll('[data-map-find] input').forEach(i => i.value = ''); };
+  const pick = id => { S.act = id; S.sel = null; S.all = false; S.you = null; S.place = null; S.foc = id ? R.find(r => r.id === id).items[0] : null; render(); if (out) out.innerHTML = ''; };
+  const clear = () => { S.you = null; S.place = null; S.act = null; S.foc = null; S.sel = null; render(); if (out) out.innerHTML = ''; document.querySelectorAll('[data-map-find] input').forEach(i => i.value = ''); };
   const scrollCard = o => { const c = list.querySelector(`.map_row[data-k="${ALL.indexOf(o)}"]`); if (!c || list.scrollHeight <= list.clientHeight + 4) return;
     list.scrollTo({ top: c.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - 16, behavior: STILL ? 'auto' : 'smooth' }); };
   const focus = (o, scroll) => { S.foc = o;
     pinMk.forEach(m => m.getElement().classList.toggle('is-active', m.getElement() === o.el));
-    list.querySelectorAll('.map_row').forEach(c => c.classList.toggle('is-active', c.dataset.town ? c.dataset.town === o.m : ALL[c.dataset.k] === o));
+    list.querySelectorAll('.map_row').forEach(c => c.classList.toggle('is-active', ALL[c.dataset.k] === o));
     if (scroll) scrollCard(o); };
   const select = o => { if (!S.you) S.act = o.r.id; /* kraj vybrané poradny, jinak by zůstalo kolečko kraje místo tečky poradny */ S.sel = o; S.foc = o; drawMarkers(); drawList(); map.flyTo({ center: [o.lon, o.lat], zoom: Math.max(map.getZoom(), 17), padding: pad(60), curve: 1.6, speed: 1.1, ...(STILL ? { duration: 0 } : {}) }); // Vašek 1. 12. (Osmo store locator): „napřed odzoomuje, pak přejede a pak zazoomuje“ → flyTo místo easeTo // Vašek 1. 12.: „při výběru konkrétní ordinace větší zoom … musí to posloužit orientaci“, „můžeš jít ještě blíž, tak 17-18“
     if (matchMedia('(max-width:991px)').matches) list.scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' }); emit(); };
@@ -770,7 +729,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
       const f = (await r.json()).features?.[0]; return f ? placeFrom(f) : { name: 'vaše poloha', sub: '' }; } catch (e) { return { name: 'vaše poloha', sub: '' }; } };
   const km = (a, b) => { const r = Math.PI / 180, h = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
   const out = root.querySelector('[data-map-result]') || document.querySelector('[data-map-result]');
-  const locate = (ll, place) => { S.you = ll; S.place = place; S.act = null; S.town = null; S.sel = null; S.all = false; ALL.forEach(o => o.d = km(ll, [o.lat, o.lon])); const near = byDist()[0]; S.foc = near; render();
+  const locate = (ll, place) => { S.you = ll; S.place = place; S.act = null; S.sel = null; S.all = false; ALL.forEach(o => o.d = km(ll, [o.lat, o.lon])); const near = byDist()[0]; S.foc = near; render();
     if (out) out.innerHTML = ''; };
   document.querySelectorAll('[data-map-find]').forEach(f => {
     f.addEventListener('submit', async e => { e.preventDefault(); const v = f.querySelector('input').value.trim(); if (!v) return;
@@ -782,7 +741,7 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
 
   drawMarkers(); drawList();
   const QS = new URLSearchParams(location.search); map.once('load', async () => { if (QS.get('q')) { const h = await geocode(QS.get('q')); if (h) locate(h.ll, { name: h.name, sub: h.sub, odhad: h.odhad }); } else if (QS.get('kraj')) pick(QS.get('kraj')); });
-  window.CBN_MAP = { pick, town, locate, clear, select, map, S, ALL, kmTxt, ordered, byDist, lib: GL === window.mapboxgl ? 'mapbox' : 'maplibre' };
+  window.CBN_MAP = { pick, locate, clear, select, map, S, ALL, kmTxt, ordered, byDist, lib: GL === window.mapboxgl ? 'mapbox' : 'maplibre' };
   document.dispatchEvent(new Event('cbn:map'));
 };
 
