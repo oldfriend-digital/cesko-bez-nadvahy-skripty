@@ -2619,6 +2619,9 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
   .mega .mega_map{margin-top:16px}
 }
 
+/* Terapeut s víc poradnami: odkazy jsou běžný text, ať se na úzké kartě zalomí */
+span.crew_place>span>a{display:inline;min-height:0;margin-block:0;line-height:inherit}
+
 /* ---- webflow/cookies.css ---- */
 /* Cookie lišta (OFS postup ofs-cookies 0.1.0): karta vpravo dole s logem, obsah přímo na ploše. Vidět jen s třídou is-open
    (dává ji cookies.js), protože atribut hidden Webflow při publikaci zahodí; bez JS se neukáže. Barvy jsou jen proměnné webu.

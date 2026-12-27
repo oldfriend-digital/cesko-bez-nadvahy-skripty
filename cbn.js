@@ -250,7 +250,11 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   // Terapeuti na úvodu: dvě poradny v jednom městě („Brno · Brno“) se rozliší názvem poradny
   $$('.crew_place').forEach(p => {
     const links = $$('a', p); rozlisStejnaMesta(links);
-    links.forEach((a, i) => { if (i) a.before(document.createTextNode('·')); });
+    if (links.length < 2) return;
+    // víc poraden jako jeden text za špendlíkem, ať se na úzké kartě zalomí
+    const s = document.createElement('span'), list = links[0].closest('.w-dyn-list');
+    links.forEach((a, i) => { if (i) s.append(' · '); s.append(a); });
+    (list || p).replaceWith(s);
   });
   // Adresa a údaje „Kde nás najdete“: prázdná pole z CMS se neukazují
   $$('[data-patro]').forEach(s => { if (!s.textContent.trim()) { const br = s.previousElementSibling; if (br && br.matches('br')) br.remove(); s.remove(); } });
@@ -503,7 +507,7 @@ for (const el of document.body.querySelectorAll('*')) {
 
 // ---- vlna (CMS, právní text) ----
 {
-document.querySelectorAll('.w-dyn-item, .w-richtext, .section_legal').forEach(box => {
+document.querySelectorAll('.w-dyn-item, .w-richtext, .section_legal, .section_vyber, .section_dalsi').forEach(box => {
   const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
   while (tw.nextNode()) { const t = tw.currentNode; if (t.parentElement.closest('script,style,svg')) continue;
     /* (?=\S|$): i „a “ na konci uzlu, když další slovo začíná v sousedním spanu (Lumír: „a −8 cm“) */
