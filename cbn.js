@@ -628,6 +628,14 @@ window.CBN_CASE = (() => {
   return { gen: n => decline(n, 'g'), dat: n => decline(n, 'd') };
 })();
 
+// Mapa česky (Vašek 28. 12. 2026: „jsou tam české názvy měst, ale je tam třeba Prague, nebo Czechia“): styl OpenFreeMap dává přednost
+// name_en, dlaždice přitom nesou i name:cs. Cizí místo bez českého názvu zůstane v místním jazyce latinkou. Texty ovládání jdou přes locale.
+const CBN_LOCALE = { 'Map.Title': 'Mapa poraden', 'Marker.Title': 'Značka na mapě', 'NavigationControl.ZoomIn': 'Přiblížit', 'NavigationControl.ZoomOut': 'Oddálit',
+  'AttributionControl.ToggleAttribution': 'Zdroje mapy', 'AttributionControl.MapFeedback': 'Nahlásit chybu v mapě', 'LogoControl.Title': 'Logo MapLibre', 'Popup.Close': 'Zavřít',
+  'CooperativeGesturesHandler.WindowsHelpText': 'Mapu přiblížíte kolečkem myši se stisknutou klávesou Ctrl', 'CooperativeGesturesHandler.MacHelpText': 'Mapu přiblížíte posouváním se stisknutou klávesou ⌘',
+  'CooperativeGesturesHandler.MobileHelpText': 'Mapu posunete dvěma prsty' };
+const CBN_CESKY = map => map.on('style.load', () => map.getStyle().layers.forEach(l => { // style.load: ještě před prvním vykreslením, anglický název neproblikne
+  if (/"name:latin"/.test(JSON.stringify((l.layout || {})['text-field'] || ''))) map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:cs'], ['get', 'name:latin'], ['get', 'name']]); }));
 const CBN_TINT = map => map.on('load', () => { // světlý styl dobarvený do modré značky
   map.getStyle().layers.forEach(l => {
     try {
@@ -668,9 +676,11 @@ const CBN_MAP_INIT = (GL, STYLE, root) => {
   const pad = base => { const p = { top: base, bottom: base, left: base, right: base };
     if (panel && getComputedStyle(panel).position === 'absolute') { p.left = panel.offsetLeft + panel.offsetWidth + base; p.right = base + 140; } // vpravo místo na jména u teček
     return p; };
-  const map = new GL.Map({ container: root.querySelector('.map_canvas'), style: STYLE, bounds: CZ, fitBoundsOptions: { padding: pad(40) }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, attributionControl: false, language: 'cs' });
+  const map = new GL.Map({ container: root.querySelector('.map_canvas'), style: STYLE, bounds: CZ, fitBoundsOptions: { padding: pad(40) }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, attributionControl: false, language: 'cs', locale: CBN_LOCALE });
   map.addControl(new GL.NavigationControl({ showCompass: false }), 'top-right'); CBN_ATTR(GL, map);
-  CBN_TINT(map);
+  CBN_TINT(map); CBN_CESKY(map);
+  // nápověda k přiblížení uprostřed volné části mapy, ne pod kartou hledání
+  map.on('cooperativegestureprevented', () => { const n = root.querySelector('.maplibregl-cooperative-gesture-screen'); if (n) n.style.paddingLeft = pad(16).left + 'px'; });
 
   // značky: kraje s počtem (bez výběru), tečky poraden (kraj nebo hledání), „vy“
   const regionMk = R.map(r => { const el = document.createElement('button'); el.type = 'button'; const n = r.items.length, k = matchMedia('(max-width:767px)').matches ? .7 : 1, s = Math.round((n >= 6 ? 64 : n >= 3 ? 54 : 44) * k);
@@ -794,8 +804,8 @@ const CBN_MINI_INIT = (GL, STYLE, el) => {
   if (el.dataset.poradna) { const hit = R.flatMap(x => x.list).find(x => x[4] === el.dataset.poradna); if (hit) { const [n, a, lat, lon] = hit; items = [{ n, a, lat, lon }]; } } // Webflow: data-poradna = slug poradny
   if (!items.length) return;
   const one = items.length === 1, b = items.reduce((b, o) => b.extend([o.lon, o.lat]), new GL.LngLatBounds([items[0].lon, items[0].lat], [items[0].lon, items[0].lat]));
-  const map = new GL.Map({ container: el, style: STYLE, ...(one ? { center: [items[0].lon, items[0].lat], zoom: 15 } : { bounds: b, fitBoundsOptions: { padding: labels ? { top: 48, bottom: 48, left: 48, right: 180 } : 40 } }), cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, attributionControl: false, language: 'cs' });
-  map.addControl(new GL.NavigationControl({ showCompass: false }), 'top-right'); CBN_ATTR(GL, map); CBN_TINT(map);
+  const map = new GL.Map({ container: el, style: STYLE, ...(one ? { center: [items[0].lon, items[0].lat], zoom: 15 } : { bounds: b, fitBoundsOptions: { padding: labels ? { top: 48, bottom: 48, left: 48, right: 180 } : 40 } }), cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, attributionControl: false, language: 'cs', locale: CBN_LOCALE });
+  map.addControl(new GL.NavigationControl({ showCompass: false }), 'top-right'); CBN_ATTR(GL, map); CBN_TINT(map); CBN_CESKY(map);
   const els = items.map(o => { const p = document.createElement(one ? 'div' : 'button'); if (!one) p.type = 'button';
     p.className = 'map_pin' + (one ? ' is-active' : ''); if (one) p.setAttribute('role', 'img'); p.setAttribute('aria-label', o.n); p.innerHTML = `<span class="map_pin_label${labels ? ' is-shown' : ''}">${o.n}</span>`;
     if (!one) p.addEventListener('click', () => { els.forEach(x => x.classList.toggle('is-active', x === p)); document.dispatchEvent(new CustomEvent('cbn:pin', { detail: { name: o.n } })); });
