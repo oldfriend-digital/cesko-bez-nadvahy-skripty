@@ -543,6 +543,12 @@ document.querySelectorAll('.w-dyn-item, .w-richtext, .section_legal, .section_vy
     const re = /(^|[\s(„])([vszkouaiVSZKOUAI]) (?=\S|$)/g, v = t.data.replace(re, '$1$2\u00a0').replace(re, '$1$2\u00a0'); /* 2×: „a v těle“ */
     if (v !== t.data) t.data = v; }
 });
+/* Právní text: na konci řádku nezůstanou ani delší předložky (na, ze, od…) */
+document.querySelectorAll('.section_legal').forEach(box => {
+  const tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  while (tw.nextNode()) { const t = tw.currentNode, v = t.data.replace(/(^|[\s(„])(na|do|od|za|po|ze|ve|ke|ku|pro|při|bez|nad|pod|před) (?=\S|$)/gi, '$1$2\u00a0');
+    if (v !== t.data) t.data = v; }
+});
 }
 
 // ---- webflow/js/map.js ----
