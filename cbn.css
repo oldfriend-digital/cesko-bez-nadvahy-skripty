@@ -2487,6 +2487,11 @@ button.map_row{width:calc(100% + 24px);text-align:left;font:inherit;color:inheri
 .price.consult-steps_price .consult-steps_facts{padding-top:var(--_layout---spacing--large)}
 }
 
+/* Dotazy na poradně: místní terapeut (Vašek 28. 12. „mít toho konkrétního poradce, jako máme v hero“). Výřez z profilu nemá po stranách
+   volné místo jako původní postava, proto užší rámeček uprostřed jejího místa: člověk je stejně velký a text má stejně místa. */
+.faq_side .faq_cta .faq_cta-person.is-mistni{width:calc(var(--pw) * .74);right:calc(var(--pw) * .13)}
+@media (max-width:599px){.faq_side .faq_cta .faq_cta-person.is-mistni{right:auto;left:calc(max(100% - var(--pw),56.5%) + var(--pw) * .13)}}
+
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none}
 .finder_input::placeholder{color:#5f6a8c}

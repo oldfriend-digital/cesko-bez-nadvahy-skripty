@@ -202,6 +202,13 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     const i = $$('img', list).find(maFotku);
     if (i) { $$('[data-zastupny]', list.parentElement).forEach(z => z.remove()); list.replaceWith(i); } else list.remove();
   });
+  // Dotazy: vedle „Nenašli jste odpověď?“ stojí stejný terapeut jako v hlavičce (Vašek 28. 12.); poradna bez výřezu si nechá původní postavu
+  const mistni = document.querySelector('.page-hero_figure:not([data-crew]) > img:not([data-zastupny])'), postava = document.querySelector('.faq_cta-person');
+  if (mistni && postava && /^\/poradna\//.test(location.pathname)) {
+    ['srcset', 'sizes'].forEach(a => postava.removeAttribute(a));
+    postava.classList.add('is-mistni');
+    postava.src = mistni.src;
+  }
   // Odkazy na stránku oblasti: Webflow neumí odkaz na položku z jednoduché reference, slug kraje nese drobečková navigace
   const crumb = document.querySelector('[data-oblast-link][data-oblast]');
   const rid = crumb ? crumb.dataset.oblast : '';
