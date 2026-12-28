@@ -247,13 +247,37 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
       if (i) el.before(document.createTextNode(', '));
     });
   });
+  // Tým na úvodu (Vašek 28. 12. 2026): vedle Martina Spilky se střídají čtyři ze všech terapeutů ve správě („Zobrazit v týmu“).
+  // List nese všechny, víc než čtyři skryje oprava.css. Pořadí se zamíchá jednou a další načtení pokračuje, kde minulé skončilo,
+  // takže se při dvanácti lidech každý ukáže během tří načtení. Číslo v odkazu na tým = lidé v listu + zakladatel.
+  $$('.section_lide .k3t1_grid').forEach(grid => {
+    const vsichni = $$(':scope > .k3t1_cell', grid), jmeno = c => (c.querySelector('h3') || c).textContent.trim();
+    const tym = grid.closest('section').querySelector('.k3t1_note a');
+    if (tym && vsichni.length > 4) tym.childNodes.forEach(n => { if (n.nodeType === 3) n.data = n.data.replace(/\d+(?=\s+lidí)/, vsichni.length + 1); });
+    const sFotkou = vsichni.filter(c => $$('.k3t1_photo img', c).some(maFotku));
+    if (sFotkou.length < 4) return;
+    const zamichej = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const jmena = sFotkou.map(jmeno);
+    let fronta = [];
+    try { fronta = JSON.parse(sessionStorage.getItem('cbn-tym')) || []; } catch (e) {}
+    fronta = Array.isArray(fronta) ? fronta.filter((x, i) => jmena.includes(x) && fronta.indexOf(x) === i) : [];
+    if (fronta.length < 4) fronta.push(...zamichej(jmena.filter(x => !fronta.includes(x))));
+    const ted = fronta.splice(0, 4);
+    try { sessionStorage.setItem('cbn-tym', JSON.stringify(fronta)); } catch (e) {}
+    vsichni.forEach(c => { if (!ted.includes(jmeno(c))) c.remove(); });
+    ted.forEach(x => grid.appendChild(sFotkou.find(c => jmeno(c) === x)));
+  });
+  // Terapeut zatím bez poradny: špendlík bez místa se neukazuje
+  $$('.k3t1_cell .crew_place').forEach(p => { if (!p.querySelector('a')) p.remove(); });
   // Terapeuti na úvodu: dvě poradny v jednom městě („Brno · Brno“) se rozliší názvem poradny
   $$('.crew_place').forEach(p => {
     const links = $$('a', p); rozlisStejnaMesta(links);
+    // malá karta: „Praha 8“ bez čtvrti a „Kuklenská“ bez slova Poliklinika, jinak tři poradny zakryjí obličej i jméno
+    links.forEach(a => { a.textContent = mestoZ(a.textContent).replace(/^Poliklinika\s+/, '').replace(/^Praha (?=\d)/, 'Praha\u00a0'); });
     if (links.length < 2) return;
     // víc poraden jako jeden text za špendlíkem, ať se na úzké kartě zalomí
     const s = document.createElement('span'), list = links[0].closest('.w-dyn-list');
-    links.forEach((a, i) => { if (i) s.append(' · '); s.append(a); });
+    links.forEach((a, i) => { if (i) s.append('\u00a0· '); s.append(a); });
     (list || p).replaceWith(s);
   });
   // Adresa a údaje „Kde nás najdete“: prázdná pole z CMS se neukazují

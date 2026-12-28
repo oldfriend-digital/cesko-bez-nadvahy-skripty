@@ -2569,6 +2569,8 @@ button.map_row{width:calc(100% + 24px);text-align:left;font:inherit;color:inheri
 [data-hidden]{display:none!important}
 /* Položka CMS listu nese třídu prototypového <li>; .k3t1_cell nemá v prototypu vlastní display, takže li = list-item */
 .w-dyn-item.k3t1_cell{display:list-item}
+/* Tým na úvodu: list nese všechny terapeuty, cms.js z nich při každém načtení vybere čtyři. Než poběží (a bez JavaScriptu), jsou vidět první čtyři. */
+.k3t1_grid>.w-dyn-item.k3t1_cell:nth-child(n+5){display:none}
 /* Obrázky, jejichž výška v prototypu stojí na width/height v HTML (Webflow je u obrázků nevypisuje):
    místo pro ně je vyhrazené hned, ne až po načtení (bez poskočení stránky, CLS). Seznam z kontroly
    „výška závisí na vlastním poměru stran“ přes všechny stránky prototypu. auto = po načtení platí skutečný poměr. */
