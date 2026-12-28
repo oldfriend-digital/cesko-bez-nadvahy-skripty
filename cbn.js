@@ -274,8 +274,8 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   // Terapeuti na úvodu: dvě poradny v jednom městě („Brno · Brno“) se rozliší názvem poradny
   $$('.crew_place').forEach(p => {
     const links = $$('a', p); rozlisStejnaMesta(links);
-    // malá karta: „Praha 8“ bez čtvrti a „Kuklenská“ bez slova Poliklinika, jinak tři poradny zakryjí obličej i jméno
-    links.forEach(a => { a.textContent = mestoZ(a.textContent).replace(/^Poliklinika\s+/, '').replace(/^Praha (?=\d)/, 'Praha\u00a0'); });
+    // malá karta: „Praha 8“ bez čtvrti a „Kuklenská“ a „Kounicova“ bez Poliklinika a Mediclinic, jinak tři poradny zakryjí obličej i jméno
+    links.forEach(a => { a.textContent = mestoZ(a.textContent).replace(/^Poliklinika\s+|\s+Mediclinic$/g, '').replace(/^Praha (?=\d)/, 'Praha\u00a0'); });
     if (links.length < 2) return;
     // víc poraden jako jeden text za špendlíkem, ať se na úzké kartě zalomí
     const s = document.createElement('span'), list = links[0].closest('.w-dyn-list');
