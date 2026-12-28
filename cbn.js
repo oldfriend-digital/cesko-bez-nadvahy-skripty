@@ -1299,7 +1299,7 @@ const KONFIG = {
   verze: '2026-12-22',      // datum textu lišty; změna textu = nová verze = všichni se zeptají znovu
   gtm: 'GTM-M4RG3R5M',
   evidence: '',             // URL /exec Apps Scriptu klienta; doplní se, až ho klient nasadí
-  ostre: false,             // true až po schválení textů klientem a souhlasu Vaška s ostrým spuštěním
+  ostre: true,              // zapnuto 28. 12. 2026 (Vašek: „Zapnout teď“)
   ostraDomena: /(^|\.)ceskobeznadvahy\.cz$/,
   klic: 'cbn-souhlas', dnyAno: 365, dnyNe: 182,
 };
