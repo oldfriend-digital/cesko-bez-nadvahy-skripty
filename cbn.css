@@ -2472,6 +2472,11 @@ span.crew_place a:hover{color:#fff}
 .section_vyber[data-mesto] .poradna-grid:not(:has(>:nth-child(3))){grid-template-columns:1fr}
 }
 button.map_row{width:calc(100% + 24px);text-align:left;font:inherit;color:inherit}
+@media (min-width:992px) and (max-width:1199px){
+.price.consult-steps_price{grid-template-columns:auto minmax(0,1fr) auto;column-gap:1.5rem;padding-inline:2rem}
+.price.consult-steps_price .price_cta{grid-column:auto;grid-row:auto}
+.price.consult-steps_price .consult-steps_facts{grid-column:auto;grid-row:auto;column-gap:clamp(2rem,calc(100vw - 60rem),6rem);padding:0 0 0 1.5rem;border-top:0;border-left:1px solid var(--_theme---border--primary)}
+}
 
 /* ---- webflow/out/pseudo.css ---- */
 .page-wrapper::before{content:"";position:absolute;inset:0;z-index:-3;pointer-events:none}
