@@ -1083,7 +1083,8 @@ const formPhone = (form, p) => {
   // Stránka bez modrého úvodu (O nás) nemá v první obrazovce jiné plné tlačítko, lišta je tam plná od začátku.
   const hero = $('.section_hero, .section_page-hero');
   if (!hero || !('IntersectionObserver' in window)) bar.classList.add('is-past-hero');
-  else new IntersectionObserver(([e]) => bar.classList.toggle('is-past-hero', !e.isIntersecting && e.boundingClientRect.top < 0),
+  // poslední záznam, ne první: když je stránka vytížená (mapa), přijdou odjezd i návrat najednou a lišta by zůstala ve stavu po odjetí
+  else new IntersectionObserver(es => { const e = es[es.length - 1]; bar.classList.toggle('is-past-hero', !e.isIntersecting && e.boundingClientRect.top < 0); },
     { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` }).observe(hero);
   const page = location.pathname.replace(/^\/+/, '') || 'index.html';
   const cur = /^(oblast|poradn|mesto|objednat)/.test(page) ? 'poradny' : page.indexOf('o-nas') === 0 ? 'o-nas' : null;
