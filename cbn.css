@@ -2619,6 +2619,14 @@ img.why-strip_person.is-group{aspect-ratio:auto 1500/1197}
   .next_steps .thanks_vcard{max-width:100%;padding-inline:10px;gap:8px;font-size:.8125rem}
 }
 
+/* Tým na malém telefonu a tabletu (28. 12.): karta je úzká a popisek přes fotku zakrýval obličej, hlavně u terapeutů s víc poradnami.
+   Popisek proto stojí pod fotkou ve stejné tmavé modré, od 390 px a na počítači zůstává přes fotku. */
+@media (max-width:389px),(min-width:768px) and (max-width:1199px){
+  .k3t1_cell{background:var(--neutral--navy-900)}
+  .k3t1_cell .k3t1_photo{aspect-ratio:1/1}
+  .k3t1_cell .k3t1_cap{position:static;padding-block:var(--_layout---spacing--x-small);background:none}
+}
+
 /* Plynulé posouvání (25. 12., Vašek: „trošku se mi stránka trhá při scrollování“). Vzhled se nemění, jen se při posunu nepřekresluje celá stránka.
    1. Lišta se po odscrollování zmenší z 64 na 56 px. Dokud stála v toku stránky, posunula o 8 px všechno pod sebou a prohlížeč celou stránku kreslil znovu.
       Teď je mimo tok a její místo drží odsazení.
