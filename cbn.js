@@ -443,13 +443,14 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
   });
 
   // ---- O nás: tým z CMS (Terapeuti se „Zobrazit v týmu“) a tváře u výzvy ----
-  // Jméno vede na poradnu, jen když terapeut pracuje v jediné (skrytý list [data-team-poradny] má limit 2).
+  // Jméno vede na poradnu. Kdo jich má víc, na první podle pole Pořadí (Vašek 28. 12. 2026: „Vždycky vybrat jednu“),
+  // tak je seřazený skrytý list [data-team-poradny] ve Webflow. Bez poradny zůstane jméno bez odkazu.
   $$('.team-grid_item').forEach(li => {
     const box = li.querySelector('[data-team-poradny]');
     const slugs = box ? $$('[data-slug]', box).map(x => x.dataset.slug).filter(Boolean) : [];
     if (box) box.remove();
     const h = li.querySelector('.team-grid_name');
-    if (slugs.length === 1 && h && !h.querySelector('a')) {
+    if (slugs.length && h && !h.querySelector('a')) {
       const a = document.createElement('a'); a.href = '/poradna/' + slugs[0]; a.textContent = h.textContent.trim();
       h.textContent = ''; h.appendChild(a);
     }
