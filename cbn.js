@@ -255,8 +255,8 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     });
   });
   // Tým na úvodu (Vašek 28. 12. 2026): vedle Martina Spilky se střídají čtyři ze všech terapeutů ve správě („Zobrazit v týmu“).
-  // List nese všechny, víc než čtyři skryje oprava.css. Pořadí se zamíchá jednou a další načtení pokračuje, kde minulé skončilo,
-  // takže se při dvanácti lidech každý ukáže během tří načtení. Číslo v odkazu na tým = lidé v listu + zakladatel.
+  // List nese všechny, víc než čtyři skryje oprava.css. Čtveřice se losuje při každém načtení, každý má stejnou šanci.
+  // Pořadí se nikam neukládá: před volbou v liště cookies web neukládá nic (souhlas.spec.ts). Číslo v odkazu na tým = lidé v listu + zakladatel.
   $$('.section_lide .k3t1_grid').forEach(grid => {
     const vsichni = $$(':scope > .k3t1_cell', grid), jmeno = c => (c.querySelector('h3') || c).textContent.trim();
     const tym = grid.closest('section').querySelector('.k3t1_note a');
@@ -264,13 +264,8 @@ document.querySelectorAll('.why-strip_person.is-group').forEach(i => { i.sizes =
     const sFotkou = vsichni.filter(c => $$('.k3t1_photo img', c).some(maFotku));
     if (sFotkou.length < 4) return;
     const zamichej = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const jmena = sFotkou.map(jmeno);
-    let fronta = [];
-    try { fronta = JSON.parse(sessionStorage.getItem('cbn-tym')) || []; } catch (e) {}
-    fronta = Array.isArray(fronta) ? fronta.filter((x, i) => jmena.includes(x) && fronta.indexOf(x) === i) : [];
-    if (fronta.length < 4) fronta.push(...zamichej(jmena.filter(x => !fronta.includes(x))));
-    const ted = fronta.splice(0, 4);
-    try { sessionStorage.setItem('cbn-tym', JSON.stringify(fronta)); } catch (e) {}
+    // CBN_TYM: stálá čtveřice pro srovnání s prototypem (testy/tests/helpers.ts), na webu není
+    const ted = (window.CBN_TYM || zamichej(sFotkou.map(jmeno))).slice(0, 4);
     vsichni.forEach(c => { if (!ted.includes(jmeno(c))) c.remove(); });
     ted.forEach(x => grid.appendChild(sFotkou.find(c => jmeno(c) === x)));
   });
