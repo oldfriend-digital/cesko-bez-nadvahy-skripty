@@ -2472,10 +2472,21 @@ span.crew_place a:hover{color:#fff}
 .section_vyber[data-mesto] .poradna-grid:not(:has(>:nth-child(3))){grid-template-columns:1fr}
 }
 button.map_row{width:calc(100% + 24px);text-align:left;font:inherit;color:inherit}
-@media (min-width:992px) and (max-width:1199px){
-.price.consult-steps_price{grid-template-columns:auto minmax(0,1fr) auto;column-gap:1.5rem;padding-inline:2rem}
+@media (min-width:992px){
+.price.consult-steps_price{--price-gap:clamp(4rem,calc(25vw - 14rem),6rem);grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--price-gap)}
 .price.consult-steps_price .price_cta{grid-column:auto;grid-row:auto}
-.price.consult-steps_price .consult-steps_facts{grid-column:auto;grid-row:auto;column-gap:clamp(2rem,calc(100vw - 60rem),6rem);padding:0 0 0 1.5rem;border-top:0;border-left:1px solid var(--_theme---border--primary)}
+.price.consult-steps_price .consult-steps_facts{grid-column:auto;grid-row:auto;column-gap:var(--price-gap);padding:0 0 0 var(--price-gap);border-top:0;border-left:1px solid var(--_theme---border--primary)}
+}
+@media (min-width:992px) and (max-width:1199px){
+.price.consult-steps_price{--price-gap:clamp(3rem,calc(25vw - 13.5rem),5rem);padding-inline:2rem}
+}
+@media (min-width:992px) and (max-width:1065px){
+.price.consult-steps_price{--price-gap:clamp(3rem,calc(25vw - 12rem),4.5rem)}
+.price.consult-steps_price .consult-steps_facts dd{max-width:9.25rem}
+}
+@media (min-width:768px) and (max-width:991px){
+.price.consult-steps_price{row-gap:var(--_layout---spacing--large)}
+.price.consult-steps_price .consult-steps_facts{padding-top:var(--_layout---spacing--large)}
 }
 
 /* ---- webflow/out/pseudo.css ---- */
