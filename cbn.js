@@ -647,7 +647,8 @@ const CBN_TINT = map => map.on('load', () => { // světlý styl dobarvený do mo
   });
 });
 // Citace podkladů jen jako malé „i“ (Vašek 1. 12.: „čím míň externího brandingu, tím líp“); logo Mapboxu podmínky vyžadují.
-const CBN_ATTR = (GL, map) => map.addControl(new GL.AttributionControl({ compact: true, customAttribution: 'Místa: GeoNames' }), 'bottom-right');
+// „Data from“ dodává poskytovatel dlaždic; přepíše se dřív, než citaci vykreslí ovládací prvek (proto posluchač před addControl).
+const CBN_ATTR = (GL, map) => map.on('sourcedata', e => { if (e.sourceDataType === 'metadata' && e.source && map.getSource(e.sourceId)?.attribution) { const z = map.getSource(e.sourceId); z.attribution = z.attribution.replace('Data from', 'Data z'); } }).addControl(new GL.AttributionControl({ compact: true, customAttribution: 'Místa: GeoNames' }), 'bottom-right');
 
 const CBN_MAP_INIT = (GL, STYLE, root) => {
   root = root || document.querySelector('[data-map]'); if (!root) return;
